@@ -44,6 +44,7 @@ header p, .host { color: var(--muted); }
 .request, details { border: 1px solid var(--line); border-radius: 0.65rem; background: var(--panel); }
 .request { padding: clamp(0.9rem, 4vw, 1.45rem); margin-bottom: 1rem; }
 .endpoint { margin-bottom: 0.85rem; overflow-wrap: anywhere; }
+.endpoint code { font-size: 0.82rem; }
 button {
   border: 0;
   border-radius: 0.36rem;
@@ -76,3 +77,7 @@ pre {
 .result { white-space: pre-wrap; overflow-wrap: anywhere; }
 .result[data-state="success"] { color: var(--success); }
 .result[data-state="error"] { color: var(--failure); }
+
+@media (max-width: 550px) {
+  details pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
