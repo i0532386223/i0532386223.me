@@ -1,3 +1,4 @@
+// Enable HTTPS in cpp-httplib through OpenSSL.
 #define CPPHTTPLIB_OPENSSL_SUPPORT
 #include <httplib.h>
 
@@ -14,7 +15,8 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
 
-    // Load the certificate for browser-test.localhost and its private key.
+    // Load the certificate and private key for browser-test.localhost.
+    // TLS uses these files to authenticate the server.
     std::cout << "Load the TLS certificate and key.\n";
     httplib::SSLServer server(argv[1], argv[2]);
     if (!server.is_valid()) {
@@ -23,7 +25,8 @@ int main(int argc, char* argv[]) {
     }
 
     server.Get("/reply", [](const httplib::Request& request, httplib::Response& response) {
-        // Accept the hosted page and direct local checks that have no Origin header.
+        // Origin identifies the site that sent the browser request.
+        // Accept the hosted site and direct local checks with no Origin header.
         constexpr auto site = "https://i0532386223.me";
         const auto origin = request.get_header_value("Origin");
         if (!origin.empty() && origin != site) {
@@ -31,13 +34,18 @@ int main(int argc, char* argv[]) {
             std::cout << "Reject GET /reply from another origin (HTTP 403).\n";
             return;
         }
+        // The hosted page and this server have different origins.
+        // This CORS header lets the hosted page's JavaScript read the reply.
         response.set_header("Access-Control-Allow-Origin", site);
+        // Keep the reply out of HTTP caches so each click can show a live response.
         response.set_header("Cache-Control", "no-store");
+        // Send the reply as plain UTF-8 text.
         response.set_content("Hello from the Browser HTTPS server.\n", "text/plain; charset=utf-8");
         std::cout << "Return the browser demo reply (HTTP 200).\n";
     });
 
-    // Open the privileged port on IPv4 loopback.
+    // Bind to IPv4 loopback so the server accepts connections only on this Mac.
+    // macOS needs root to open this loopback port.
     std::cout << "Bind the HTTPS server to 127.0.0.1:80.\n";
     if (!server.bind_to_port("127.0.0.1", 80)) {
         std::cout << "Could not bind port 80. Use sudo and check that the port is free.\n";
