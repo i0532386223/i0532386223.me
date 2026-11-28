@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Outlook to outlook-test.localhost</title>
-  <link rel="stylesheet" href="./demo.css?v=2">
+  <link rel="stylesheet" href="./demo.css?v=3">
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
   <script src="./pane.js?v=2" defer></script>
-  <script src="./send.js?v=2" defer></script>
+  <script src="./send.js?v=3" defer></script>
   <script src="./notebook.js?v=2" defer></script>
 </head>
 <body>
@@ -20,7 +20,14 @@
 
     <section class="request" aria-labelledby="request-title">
       <h2 id="request-title">Run the request</h2>
-      <p class="endpoint"><code>GET https://outlook-test.localhost:81/reply</code></p>
+      <dl class="addresses">
+        <dt>Hosted page</dt>
+        <dd><code>https://i0532386223.me/demos/abc-localhost/outlook/</code></dd>
+        <dt>Request target</dt>
+        <dd><code>GET https://outlook-test.localhost:81/reply</code></dd>
+        <dt>Server listens on</dt>
+        <dd><code>127.0.0.1:81</code></dd>
+      </dl>
       <button id="send" type="button" disabled>Send request</button>
       <pre id="result" class="result" role="status">Waiting for a request.</pre>
     </section>
@@ -40,9 +47,28 @@
         <pre><code>dscacheutil -q host -a name outlook-test.localhost</code></pre>
         <p><a href="https://github.com/apple-oss-distributions/mDNSResponder/blob/d4658af3f5f291311c6aee4210aa6d39bda82bbe/mDNSCore/mDNS.c#L12926-L12930">Apple’s resolver code</a> · <a href="https://github.com/WebKit/WebKit/commit/aa297f89b9a6">WebKit’s macOS version note</a> · <a href="https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access">Chrome local access</a></p>
       </details>
+      <details>
+        <summary>Skip the Chrome loopback prompt</summary>
+        <p id="chrome-prompt"><strong>For this Chrome profile.</strong> Select <strong>Allow</strong> when Chrome asks to access apps and services on this device. You can also set loopback access to <strong>Allow</strong> in the site settings for the Outlook tab or, in the standalone preview, for this site. Chrome saves the choice for this profile. <a href="https://support.google.com/chrome/answer/114662">Chrome site permissions</a></p>
+        <p><strong>Before the first request.</strong> In Chrome 146 or later, set the following policy in the <code>com.google.Chrome</code> preference domain. Use the Outlook origin shown in the prompt for the embedded pane, or the hosted origin for the standalone preview. This example covers both modes. The listed origins can reach loopback services on any port. <a href="https://chromeenterprise.google/policies/loopback-network-allowed-for-urls/">Google policy reference</a></p>
+        <pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;plist version="1.0"&gt;
+&lt;dict&gt;
+  &lt;key&gt;LoopbackNetworkAllowedForUrls&lt;/key&gt;
+  &lt;array&gt;
+    &lt;string&gt;https://outlook.live.com:443&lt;/string&gt;
+    &lt;string&gt;https://i0532386223.me:443&lt;/string&gt;
+  &lt;/array&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;</code></pre>
+        <p><strong>Configuration profile.</strong> Deploy a <code>.mobileconfig</code> through MDM, or open a local profile and approve it under <strong>System Settings → General → Device Management</strong>. macOS supports manual installation of the managed preferences payload. <a href="https://support.google.com/chrome/a/answer/9020077">Google’s Mac setup guide</a> · <a href="https://support.apple.com/guide/mac-help/mh35561/mac">Apple’s install guide</a></p>
+        <p><strong>Managed plist.</strong> For debugging, Chromium documents editing the existing file at <code>/Library/Managed Preferences/<wbr>&lt;short-user-name&gt;/<wbr>com.google.Chrome.plist</code>. Merge the key with existing settings. macOS can rewrite this file. <a href="https://chromium.googlesource.com/experimental/website/+/HEAD/site/administrators/mac-quick-start.md">Chromium’s debugging guide</a></p>
+        <p><strong>Google Admin.</strong> For cloud-managed Chrome, add the relevant origin under <strong>Devices → Chrome → Settings → Users &amp; browsers → Loopback network URLs → Allowed URL patterns</strong>. <a href="https://support.google.com/chrome/a/answer/2657289?hl=en">Google Admin settings</a></p>
+        <p>Open <code>chrome://policy</code>, click <strong>Reload policies</strong> and check the origin, level <strong>Mandatory</strong> and status <strong>OK</strong>. Use a profile for persistent macOS settings. Outlook must delegate loopback access to the pane. Chrome checks TLS certificate trust and CORS separately. <a href="https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access">Chrome local access</a></p>
+      </details>
       <details id="page-source" data-source="./">
         <summary>Show the hosted HTML</summary>
-        <p><a href="./send.js?v=2" target="_blank" rel="noopener">Request JavaScript</a> · <a href="./notebook.js?v=2" target="_blank" rel="noopener">Page JavaScript</a> · <a href="./pane.js?v=2" target="_blank" rel="noopener">Outlook JavaScript</a> · <a href="./demo.css?v=2" target="_blank" rel="noopener">CSS</a></p>
+        <p><a href="./send.js?v=3" target="_blank" rel="noopener">Request JavaScript</a> · <a href="./notebook.js?v=2" target="_blank" rel="noopener">Page controls (JavaScript)</a> · <a href="./pane.js?v=2" target="_blank" rel="noopener">Outlook JavaScript</a> · <a href="./demo.css?v=3" target="_blank" rel="noopener">CSS</a></p>
         <pre class="source-code" tabindex="0" aria-label="Hosted HTML source"><code>Loading source…</code></pre>
       </details>
       <details id="server-source" data-source="./server.cpp">
