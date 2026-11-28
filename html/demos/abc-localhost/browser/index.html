@@ -4,20 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Browser to browser-test.localhost</title>
-  <link rel="stylesheet" href="./demo.css?v=2">
-  <script src="./send.js?v=2" defer></script>
+  <link rel="stylesheet" href="./demo.css?v=3">
+  <script src="./send.js?v=3" defer></script>
   <script src="./notebook.js?v=2" defer></script>
 </head>
 <body>
   <main>
     <header>
       <h1>Browser to localhost</h1>
-      <p>This page is hosted on i0532386223.me. When you click the button, your browser sends an HTTPS request straight to the C++ server on this Mac.</p>
+      <p>Chrome sends this HTTPS request to the C++ server on this Mac.</p>
     </header>
 
     <section class="request" aria-labelledby="request-title">
       <h2 id="request-title">Run the request</h2>
-      <p class="endpoint"><code>GET https://browser-test.localhost:80/reply</code></p>
+      <dl class="addresses">
+        <dt>Hosted page</dt>
+        <dd><code>https://i0532386223.me/demos/abc-localhost/browser/</code></dd>
+        <dt>Request target</dt>
+        <dd><code>GET https://browser-test.localhost:80/reply</code></dd>
+        <dt>Server listens on</dt>
+        <dd><code>127.0.0.1:80</code></dd>
+      </dl>
       <button id="send" type="button" disabled>Send request</button>
       <pre id="result" class="result" role="status">Waiting for a request.</pre>
     </section>
@@ -39,7 +46,7 @@
       </details>
       <details id="page-source" data-source="./">
         <summary>Show the hosted HTML</summary>
-        <p><a href="./send.js?v=2" target="_blank" rel="noopener">Request JavaScript</a> · <a href="./notebook.js?v=2" target="_blank" rel="noopener">Page JavaScript</a> · <a href="./demo.css?v=2" target="_blank" rel="noopener">CSS</a></p>
+        <p><a href="./send.js?v=3" target="_blank" rel="noopener">Request JavaScript</a> · <a href="./notebook.js?v=2" target="_blank" rel="noopener">Page controls (JavaScript)</a> · <a href="./demo.css?v=3" target="_blank" rel="noopener">CSS</a></p>
         <pre class="source-code" tabindex="0" aria-label="Hosted HTML source"><code>Loading source…</code></pre>
       </details>
       <details id="server-source" data-source="./server.cpp">
