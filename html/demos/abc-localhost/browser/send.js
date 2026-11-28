@@ -1,5 +1,5 @@
 async function requestReply() {
-  const response = await fetch("https://abc.localhost:8443/reply", {
+  const response = await fetch("https://browser-test.localhost:80/reply", {
     credentials: "omit",
     signal: AbortSignal.timeout(45_000)
   });

@@ -1,5 +1,5 @@
 async function requestReply() {
-  const response = await fetch("https://abc.localhost:8444/reply", {
+  const response = await fetch("https://outlook-test.localhost:81/reply", {
     credentials: "omit",
     signal: AbortSignal.timeout(45_000)
   });

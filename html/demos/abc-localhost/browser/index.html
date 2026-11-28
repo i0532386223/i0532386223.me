@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Browser to abc.localhost</title>
+  <title>Browser to browser-test.localhost</title>
   <link rel="stylesheet" href="./demo.css">
   <script src="./send.js" defer></script>
   <script src="./notebook.js" defer></script>
@@ -17,7 +17,7 @@
 
     <section class="request" aria-labelledby="request-title">
       <h2 id="request-title">Run the request</h2>
-      <p class="endpoint"><code>GET https://abc.localhost:8443/reply</code></p>
+      <p class="endpoint"><code>GET https://browser-test.localhost:80/reply</code></p>
       <button id="send" type="button" disabled>Send request</button>
       <pre id="result" class="result" role="status">Waiting for a request.</pre>
     </section>
@@ -29,23 +29,24 @@
       </details>
       <details id="server-source">
         <summary>Show the C++ server</summary>
-        <p>cpp-httplib listens on the Mac’s IPv4 loopback interface. The single route returns a line of plain text and allows this site to read it.</p>
+        <p>The server opens port 80 on IPv4 loopback as root, then switches to the <code>nobody</code> account before serving HTTPS.</p>
         <pre><code>Loading source…</code></pre>
       </details>
       <details>
         <summary>How macOS resolves the address</summary>
         <p>Starting with macOS Tahoe 26.0, the system resolves <code>*.localhost</code> to loopback without an entry in <code>/etc/hosts</code> for the subdomain.</p>
-        <pre><code>dscacheutil -q host -a name abc.localhost</code></pre>
+        <pre><code>dscacheutil -q host -a name browser-test.localhost</code></pre>
         <p><a href="https://github.com/apple-oss-distributions/mDNSResponder/blob/d4658af3f5f291311c6aee4210aa6d39bda82bbe/mDNSCore/mDNS.c#L12926-L12930">Apple’s resolver code</a> · <a href="https://github.com/WebKit/WebKit/commit/aa297f89b9a6">WebKit’s macOS version note</a></p>
       </details>
       <details>
         <summary>Generate the local certificate</summary>
-        <p>Run these commands from <code>Demo</code>. Approve the macOS trust prompt from <code>mkcert -install</code>. The two local servers use the same PEM files.</p>
+        <p>Run these commands from <code>Demo</code>. Approve the macOS trust prompt from <code>mkcert -install</code>. The browser server has its own certificate and key.</p>
         <pre><code>brew install mkcert
 mkcert -install
-mkdir -p .local
-mkcert -cert-file .local/abc.localhost.pem \
-       -key-file .local/abc.localhost-key.pem abc.localhost</code></pre>
+mkdir -m 700 -p .local
+mkcert -cert-file .local/browser-test.localhost.pem \
+       -key-file .local/browser-test.localhost-key.pem \
+       browser-test.localhost</code></pre>
         <p><a href="https://github.com/FiloSottile/mkcert#installation">mkcert documentation</a></p>
       </details>
     </section>

@@ -2,7 +2,10 @@
 #include <httplib.h>
 
 #include <cstdlib>
+#include <grp.h>
 #include <iostream>
+#include <pwd.h>
+#include <unistd.h>
 
 int main(int argc, char* argv[]) {
     std::cout << std::unitbuf;
@@ -11,7 +14,7 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
 
-    // Load the certificate for abc.localhost and its private key.
+    // Load the certificate for outlook-test.localhost and its private key.
     std::cout << "Load the TLS certificate and key.\n";
     httplib::SSLServer server(argv[1], argv[2]);
     if (!server.is_valid()) {
@@ -34,13 +37,26 @@ int main(int argc, char* argv[]) {
         std::cout << "Return the Outlook demo reply (HTTP 200).\n";
     });
 
-    // Use a separate loopback port so both examples can run at the same time.
-    std::cout << "Bind the HTTPS server to 127.0.0.1:8444.\n";
-    if (!server.bind_to_port("127.0.0.1", 8444)) {
-        std::cout << "Could not bind port 8444. Check whether another process uses it.\n";
+    // Open the privileged port on IPv4 loopback.
+    std::cout << "Bind the HTTPS server to 127.0.0.1:81.\n";
+    if (!server.bind_to_port("127.0.0.1", 81)) {
+        std::cout << "Could not bind port 81. Use sudo and check that the port is free.\n";
         return EXIT_FAILURE;
     }
-    std::cout << "Ready at https://abc.localhost:8444/reply\n";
+
+    // Give up root before accepting TLS connections.
+    if (geteuid() == 0) {
+        std::cout << "Switch to the nobody account.\n";
+        const auto* account = getpwnam("nobody");
+        if (!account || account->pw_uid == 0 ||
+            setgroups(1, &account->pw_gid) != 0 || setgid(account->pw_gid) != 0 ||
+            setuid(account->pw_uid) != 0) {
+            std::cout << "Could not drop root privileges. Stop the server.\n";
+            return EXIT_FAILURE;
+        }
+    }
+
+    std::cout << "Ready at https://outlook-test.localhost:81/reply\n";
     if (!server.listen_after_bind()) {
         std::cout << "The HTTPS listener failed.\n";
         return EXIT_FAILURE;

@@ -15,7 +15,7 @@ send.addEventListener("click", async () => {
     result.textContent = `HTTP ${status}\n${text.trimEnd()}`;
   } catch (error) {
     result.dataset.state = "error";
-    result.textContent = `Could not reach abc.localhost. ${error.message}\nCheck the local server and certificate. If Chrome asks for permission, select Allow.`;
+    result.textContent = `Could not reach the local HTTPS server. ${error.message}\nCheck the local server and certificate. If Chrome asks for permission, select Allow.`;
   } finally {
     send.disabled = false;
   }

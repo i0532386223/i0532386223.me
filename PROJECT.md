@@ -28,7 +28,7 @@ The policy uses retention criteria rather than an unverified fixed deletion peri
 
 ## Assets and hosting
 
-The unlisted pages at `/demos/abc-localhost/browser/` and `/demos/abc-localhost/outlook/` make an HTTPS GET request to two C++ servers on the visitor's Mac. The browser uses `https://abc.localhost:8443/reply` and the Outlook pane uses `https://abc.localhost:8444/reply`. The pages display the live reply, the JavaScript request and a copy of the corresponding C++ source. The Outlook directory also serves the Local Reply manifest. The browser permits the listed Outlook hosts to embed the task pane. The demo kit contains copies of the hosted files in `01-Browser/Hosted Web Page` and `02-Outlook/Hosted Outlook Add-in`.
+The unlisted pages at `/demos/abc-localhost/browser/` and `/demos/abc-localhost/outlook/` make an HTTPS GET request to two C++ servers on the visitor's Mac. The browser uses `https://browser-test.localhost:80/reply` and the Outlook pane uses `https://outlook-test.localhost:81/reply`. Each server has its own certificate, opens its loopback port as root and switches to `nobody` before serving requests. The pages display the live reply, the JavaScript request and the corresponding C++ source. The Outlook directory also serves the Local Reply manifest. The browser permits the listed Outlook hosts to embed the task pane. The demo kit contains copies of the hosted files in `01-Browser/Hosted Web Page` and `02-Outlook/Hosted Outlook Add-in`.
 
 Cloudflare Pages serves `html/`. The `_headers` file defines CSP, frame protection, HSTS, referrer policy, and browser permission limits. Contact sections allow only the existing external services. Keep their CSP separate from the portfolio CSP: matching Cloudflare header rules are combined.
 
