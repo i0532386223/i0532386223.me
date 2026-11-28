@@ -4,11 +4,11 @@
            xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
            xsi:type="MailApp">
   <Id>1a60f755-63c1-4ce0-9afe-393bc90970b4</Id>
-  <Version>1.1.0.0</Version>
+  <Version>1.2.0.0</Version>
   <ProviderName>me.i0532386223</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="Local Reply"/>
-  <Description DefaultValue="Make an HTTPS request to the local C++ server and show its reply."/>
+  <Description DefaultValue="Show the Outlook host and platform and the response from the local HTTPS server."/>
   <IconUrl DefaultValue="https://i0532386223.me/demos/abc-localhost/outlook/icon-64.png"/>
   <HighResolutionIconUrl DefaultValue="https://i0532386223.me/demos/abc-localhost/outlook/icon-128.png"/>
   <SupportUrl DefaultValue="https://i0532386223.me/demos/abc-localhost/outlook/"/>
@@ -52,7 +52,7 @@
       </bt:Images>
       <bt:Urls><bt:Url id="Pane.Url" DefaultValue="https://i0532386223.me/demos/abc-localhost/outlook/"/></bt:Urls>
       <bt:ShortStrings><bt:String id="Name" DefaultValue="Local Reply"/></bt:ShortStrings>
-      <bt:LongStrings><bt:String id="Description" DefaultValue="Request a short reply from the local HTTPS server."/></bt:LongStrings>
+      <bt:LongStrings><bt:String id="Description" DefaultValue="Send the Outlook host and platform to the local HTTPS server."/></bt:LongStrings>
     </Resources>
   </VersionOverrides>
 </OfficeApp>

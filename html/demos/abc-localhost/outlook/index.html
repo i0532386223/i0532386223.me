@@ -3,61 +3,84 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Outlook to outlook-test.localhost</title>
-  <link rel="stylesheet" href="./demo.css?v=3">
+  <title>Outlook add-in to localhost</title>
+  <link rel="stylesheet" href="./demo.css?v=4">
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-  <script src="./pane.js?v=2" defer></script>
-  <script src="./send.js?v=3" defer></script>
-  <script src="./notebook.js?v=2" defer></script>
+  <script src="./pane.js?v=3" defer></script>
+  <script src="./notebook.js?v=3" defer></script>
 </head>
 <body>
-  <main>
+  <main id="guide">
     <header>
-      <h1>Outlook to localhost</h1>
-      <p>Outlook loads this hosted page as the Local Reply task pane. The pane sends one HTTPS request to its C++ server on this Mac.</p>
-      <p id="host" class="host" role="status">Connecting to Outlook…</p>
+      <h1>Outlook add-in to localhost</h1>
+      <p>Open Local Reply on a test message in Outlook.com. The add-in sends its Outlook host and platform to the C++ server on this Mac.</p>
     </header>
 
-    <section class="request" aria-labelledby="request-title">
-      <h2 id="request-title">Run the request</h2>
-      <dl class="addresses">
-        <dt>Hosted page</dt>
-        <dd><code>https://i0532386223.me/demos/abc-localhost/outlook/</code></dd>
-        <dt>Request target</dt>
-        <dd><code>GET https://outlook-test.localhost:81/reply</code></dd>
-        <dt>Server listens on</dt>
-        <dd><code>127.0.0.1:81</code></dd>
-      </dl>
-      <button id="send" type="button" disabled>Send request</button>
-      <pre id="result" class="result" role="status">Waiting for a request.</pre>
+    <section class="card" aria-labelledby="install-title">
+      <h2 id="install-title">Install and run Local Reply</h2>
+      <ol class="steps">
+        <li><a href="#local-server">Build and start OutlookServer</a> on the Mac that runs Chrome.</li>
+        <li><a href="./manifest.xml" download>Download manifest.xml</a>. Sign in to a test mailbox and <a href="https://aka.ms/olksideload" target="_blank" rel="noopener">open the Outlook add-ins dialog</a>.</li>
+        <li>Select <strong>My add-ins → Custom Addins → Add a custom add-in → Add from File</strong> and choose <code>manifest.xml</code>. <a href="https://learn.microsoft.com/en-us/office/dev/add-ins/outlook/sideload-outlook-add-ins-for-testing#sideload-manually">Microsoft’s install guide</a></li>
+        <li>Open a test message. In the message actions, choose <strong>Apps → Local Reply</strong>. The pane sends the request when Chrome has permission. On first use, select <strong>Connect to this Mac</strong>, then <strong>Allow</strong> if Chrome asks for access.</li>
+      </ol>
+    </section>
+
+    <section class="card" aria-labelledby="exchange-title">
+      <h2 id="exchange-title">Example exchange from Outlook</h2>
+      <p><code>Office.onReady()</code> supplies the host and platform. The C++ server checks the form fields and returns their values. These examples show an Outlook.com run.</p>
+      <div class="exchange">
+        <div>
+          <h3>Request from the add-in</h3>
+          <pre class="wire"><code>POST https://outlook-test.localhost:81/reply
+Content-Type: application/x-www-form-urlencoded;charset=UTF-8
+
+host=Outlook&amp;platform=OfficeOnline</code></pre>
+        </div>
+        <div>
+          <h3>Response from OutlookServer</h3>
+          <pre class="wire example-reply"><code>HTTP 200
+Received Outlook on OfficeOnline.</code></pre>
+        </div>
+      </div>
     </section>
 
     <section aria-label="How it works">
       <details>
-        <summary>Show the JavaScript request</summary>
-        <pre><code id="request-code"></code></pre>
-      </details>
-      <details>
         <summary>Why the request works</summary>
-        <ol class="request-path">
-          <li><strong>Run in the pane.</strong> Outlook loads the HTML from <code>i0532386223.me</code>. Chrome runs <code>fetch()</code> inside the add-in frame on this Mac.</li>
-          <li><strong>Connect over HTTPS.</strong> On macOS Tahoe 26.0 and later, <code>*.localhost</code> resolves to loopback without a hosts entry. The server listens at <code>127.0.0.1:81</code>. TLS checks the certificate for <code>outlook-test.localhost</code>.</li>
-          <li><strong>Read the reply.</strong> Outlook delegates local access to the frame. Chrome checks loopback permission. The server sends <code>Access-Control-Allow-Origin: https://i0532386223.me</code> for the hosted pane.</li>
+        <ol class="steps">
+          <li><strong>Open the task pane.</strong> The manifest points Outlook to this HTTPS page. Chrome runs the page JavaScript inside the Outlook frame. The add-in reads the initialization values from Office.js. <a href="https://learn.microsoft.com/en-us/office/dev/add-ins/develop/initialize-add-in#initialize-with-officeonready">Office.js initialization</a></li>
+          <li><strong>Connect to this Mac.</strong> macOS Tahoe 26.0 and later resolves <code>*.localhost</code> to loopback without a hosts entry. The server listens at <code>127.0.0.1:81</code>. TLS checks the certificate for <code>outlook-test.localhost</code>.</li>
+          <li><strong>Read the response.</strong> Outlook delegates loopback access to the frame and Chrome checks permission. <a href="#cors">CORS</a> lets the pane read the local response.</li>
         </ol>
         <pre><code>dscacheutil -q host -a name outlook-test.localhost</code></pre>
         <p><a href="https://github.com/apple-oss-distributions/mDNSResponder/blob/d4658af3f5f291311c6aee4210aa6d39bda82bbe/mDNSCore/mDNS.c#L12926-L12930">Apple’s resolver code</a> · <a href="https://github.com/WebKit/WebKit/commit/aa297f89b9a6">WebKit’s macOS version note</a> · <a href="https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access">Chrome local access</a></p>
       </details>
       <details>
+        <summary>CORS and the hosted origin</summary>
+        <p id="cors">The task pane and the local server have different origins. Chrome sends the pane’s origin. OutlookServer grants that origin access to the response.</p>
+        <pre class="wire"><code>Request header
+Origin: https://i0532386223.me
+
+Response header
+Access-Control-Allow-Origin: https://i0532386223.me</code></pre>
+        <p>Chrome uses the top-level Outlook site for its loopback permission prompt. CORS uses the origin of the hosted frame that runs <code>fetch()</code>. Both checks apply. <a href="https://fetch.spec.whatwg.org/#cors-protocol">Fetch standard</a> · <a href="https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access">Chrome local access</a></p>
+      </details>
+      <details>
+        <summary>Remote hosting</summary>
+        <p id="hosting">Cloudflare Pages serves this page through its Asset Server Worker. Cloudflare publishes the shared Pages file handler in TypeScript. The Workers runtime, <code>workerd</code>, is written in C++. Pages maps URLs to deployed files and serves them through its CDN cache. <a href="https://blog.cloudflare.com/how-we-decreased-pages-latency/#how-could-this-be">Pages architecture</a> · <a href="https://github.com/cloudflare/workers-sdk/blob/main/packages/pages-shared/asset-server/handler.ts">TypeScript source</a> · <a href="https://github.com/cloudflare/workerd">workerd source</a></p>
+        <p>Nginx, a JavaScript server such as Node.js, or a PHP host can serve the same files over HTTPS. Chrome runs the add-in code on the Mac. If you change the hosted origin, update the manifest URLs and the allowed origin in OutlookServer. Configure the site to allow Outlook to embed the pane and permit the connection to the local endpoint. <a href="https://developers.cloudflare.com/pages/configuration/serving-pages/">How Pages serves files</a></p>
+      </details>
+      <details>
         <summary>Skip the Chrome loopback prompt</summary>
-        <p id="chrome-prompt"><strong>For this Chrome profile.</strong> Select <strong>Allow</strong> when Chrome asks to access apps and services on this device. You can also set loopback access to <strong>Allow</strong> in the site settings for the Outlook tab or, in the standalone preview, for this site. Chrome saves the choice for this profile. <a href="https://support.google.com/chrome/answer/114662">Chrome site permissions</a></p>
-        <p><strong>Before the first request.</strong> In Chrome 146 or later, set the following policy in the <code>com.google.Chrome</code> preference domain. Use the Outlook origin shown in the prompt for the embedded pane, or the hosted origin for the standalone preview. This example covers both modes. The listed origins can reach loopback services on any port. <a href="https://chromeenterprise.google/policies/loopback-network-allowed-for-urls/">Google policy reference</a></p>
+        <p id="chrome-prompt"><strong>For this Chrome profile.</strong> Select <strong>Allow</strong> when Chrome asks to access apps and services on this device. You can also set loopback access to <strong>Allow</strong> in the site settings for the Outlook tab. Chrome saves the choice for this profile. <a href="https://support.google.com/chrome/answer/114662">Chrome site permissions</a></p>
+        <p><strong>Before the first request.</strong> In Chrome 146 or later, set the following policy in the <code>com.google.Chrome</code> preference domain. Use the Outlook origin shown in the prompt. The listed origin can reach loopback services on any port. <a href="https://chromeenterprise.google/policies/loopback-network-allowed-for-urls/">Google policy reference</a></p>
         <pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
 &lt;plist version="1.0"&gt;
 &lt;dict&gt;
   &lt;key&gt;LoopbackNetworkAllowedForUrls&lt;/key&gt;
   &lt;array&gt;
     &lt;string&gt;https://outlook.live.com:443&lt;/string&gt;
-    &lt;string&gt;https://i0532386223.me:443&lt;/string&gt;
   &lt;/array&gt;
 &lt;/dict&gt;
 &lt;/plist&gt;</code></pre>
@@ -66,29 +89,57 @@
         <p><strong>Google Admin.</strong> For cloud-managed Chrome, add the relevant origin under <strong>Devices → Chrome → Settings → Users &amp; browsers → Loopback network URLs → Allowed URL patterns</strong>. <a href="https://support.google.com/chrome/a/answer/2657289?hl=en">Google Admin settings</a></p>
         <p>Open <code>chrome://policy</code>, click <strong>Reload policies</strong> and check the origin, level <strong>Mandatory</strong> and status <strong>OK</strong>. Use a profile for persistent macOS settings. Outlook must delegate loopback access to the pane. Chrome checks TLS certificate trust and CORS separately. <a href="https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access">Chrome local access</a></p>
       </details>
+      <details id="script-source" data-source="./pane.js?v=3">
+        <summary>Show the Outlook add-in JavaScript</summary>
+        <pre class="source-code" tabindex="0" aria-label="Outlook add-in JavaScript"><code>Loading source…</code></pre>
+      </details>
       <details id="page-source" data-source="./">
         <summary>Show the hosted HTML</summary>
-        <p><a href="./send.js?v=3" target="_blank" rel="noopener">Request JavaScript</a> · <a href="./notebook.js?v=2" target="_blank" rel="noopener">Page controls (JavaScript)</a> · <a href="./pane.js?v=2" target="_blank" rel="noopener">Outlook JavaScript</a> · <a href="./demo.css?v=3" target="_blank" rel="noopener">CSS</a></p>
+        <p><a href="./manifest.xml" download>Manifest</a> · <a href="./pane.js?v=3" target="_blank" rel="noopener">Outlook JavaScript</a> · <a href="./notebook.js?v=3" target="_blank" rel="noopener">Source viewer JavaScript</a> · <a href="./demo.css?v=4" target="_blank" rel="noopener">CSS</a></p>
         <pre class="source-code" tabindex="0" aria-label="Hosted HTML source"><code>Loading source…</code></pre>
       </details>
       <details id="server-source" data-source="./server.cpp">
         <summary>Show the C++ server</summary>
-        <p>The server opens port 81 on IPv4 loopback as root, then switches to the <code>nobody</code> account. The request carries no Outlook message data.</p>
+        <p>The server opens port 81 on IPv4 loopback as root, then switches to the <code>nobody</code> account. It accepts <code>POST /reply</code> with the Outlook host and platform.</p>
         <pre class="source-code" tabindex="0" aria-label="C++ server source"><code>Loading source…</code></pre>
       </details>
       <details>
-        <summary>Generate the local certificate</summary>
-        <p>Run these commands from <code>Demo</code>. Approve the macOS trust prompt from <code>mkcert -install</code>. The Outlook server has its own certificate and key.</p>
-        <pre><code>brew install mkcert
-mkcert -install
+        <summary>Build and start OutlookServer</summary>
+        <p id="local-server">Use macOS Tahoe 26.0 or later with Xcode and Homebrew. Run these commands from <code>Demo</code>. Approve the macOS trust prompt from <code>mkcert -install</code>.</p>
+        <pre class="wire"><code>brew install mkcert openssl@3
 mkdir -m 700 -p .local
+curl -fL https://raw.githubusercontent.com/yhirose/cpp-httplib/v0.68.0/httplib.h -o .local/httplib.h
+mkcert -install
 mkcert -cert-file .local/outlook-test.localhost.pem \
        -key-file .local/outlook-test.localhost-key.pem \
-       outlook-test.localhost</code></pre>
+       outlook-test.localhost
+xcodebuild -project "02-Outlook/Local Web Server/OutlookServer.xcodeproj" \
+  -scheme OutlookServer -configuration Debug \
+  -destination "platform=macOS,arch=$(uname -m)" \
+  -derivedDataPath "$PWD/.local/outlook" -quiet build \
+  CODE_SIGN_IDENTITY=- CONFIGURATION_BUILD_DIR="$PWD/.local/bin" &amp;&amp; \
+sudo .local/bin/OutlookServer .local/outlook-test.localhost.pem .local/outlook-test.localhost-key.pem</code></pre>
         <p><a href="https://github.com/FiloSottile/mkcert#installation">mkcert documentation</a></p>
       </details>
     </section>
-    <p id="install" class="install" hidden><a href="./manifest.xml" download>Download the Outlook manifest</a></p>
+  </main>
+  <main id="live" hidden>
+    <header>
+      <h1>Local Reply</h1>
+      <p>Running in Outlook.</p>
+    </header>
+    <section class="card exchange" aria-label="Live HTTPS exchange">
+      <div>
+        <h2>Request from Outlook</h2>
+        <pre id="live-request" class="wire">Waiting to send.</pre>
+      </div>
+      <div>
+        <h2>Response from this Mac</h2>
+        <pre id="result" class="wire result" role="status">Checking Chrome loopback permission…</pre>
+        <button id="connect" type="button" hidden>Connect to this Mac</button>
+      </div>
+    </section>
+    <p><a href="./" target="_blank" rel="noopener">Installation and source code</a></p>
   </main>
 </body>
 </html>
