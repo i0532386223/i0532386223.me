@@ -24,7 +24,7 @@ send.addEventListener("click", async () => {
 serverSource.addEventListener("toggle", async () => {
   if (!serverSource.open || serverSource.dataset.loaded) return;
   serverSource.dataset.loaded = "pending";
-  const code = serverSource.querySelector("code");
+  const code = serverSource.querySelector("pre code");
   try {
     const response = await fetch("./server.cpp");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
