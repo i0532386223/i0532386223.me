@@ -1,6 +1,5 @@
 const send = document.querySelector("#send");
 const result = document.querySelector("#result");
-const serverSource = document.querySelector("#server-source");
 
 // Show the exact function that runs when the user clicks Send request.
 document.querySelector("#request-code").textContent = requestReply.toString();
@@ -21,19 +20,21 @@ send.addEventListener("click", async () => {
   }
 });
 
-serverSource.addEventListener("toggle", async () => {
-  if (!serverSource.open || serverSource.dataset.loaded) return;
-  serverSource.dataset.loaded = "pending";
-  const code = serverSource.querySelector("pre code");
-  try {
-    const response = await fetch("./server.cpp");
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    code.textContent = await response.text();
-    serverSource.dataset.loaded = "yes";
-  } catch (error) {
-    code.textContent = `Could not load the C++ source. ${error.message}`;
-    delete serverSource.dataset.loaded;
-  }
-});
+for (const panel of document.querySelectorAll("details[data-source]")) {
+  panel.addEventListener("toggle", async () => {
+    if (!panel.open || panel.dataset.loaded) return;
+    panel.dataset.loaded = "pending";
+    const code = panel.querySelector("pre code");
+    try {
+      const response = await fetch(panel.dataset.source, { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      code.textContent = await response.text();
+      panel.dataset.loaded = "yes";
+    } catch (error) {
+      code.textContent = `Could not load the source. ${error.message}`;
+      delete panel.dataset.loaded;
+    }
+  });
+}
 
 send.disabled = false;
