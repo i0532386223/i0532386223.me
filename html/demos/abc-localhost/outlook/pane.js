@@ -1,19 +1,23 @@
 const hostStatus = document.querySelector("#host");
-function showHost(inOutlook) {
-  hostStatus.textContent = inOutlook ? "Running in Outlook." : "Browser preview of the Outlook pane.";
-  const paneForm = document.querySelector("form");
-  paneForm.dataset.sender = inOutlook ? "Outlook" : "Outlook preview";
-  paneForm.querySelector("button").disabled = false;
-  document.querySelector("#install").hidden = inOutlook;
+const install = document.querySelector("#install");
+
+function showPreview(message) {
+  hostStatus.textContent = message;
+  install.hidden = false;
 }
 
-// Office supplies the host name. This demo does not need a mailbox item.
+// Office supplies the host name. The request uses no mailbox APIs.
 if (typeof globalThis.Office?.onReady === "function") {
-  Office.onReady().then(info => showHost(info.host === Office.HostType.Outlook)).catch(error => {
-    hostStatus.textContent = "Outlook could not initialize Office.js.";
+  Office.onReady().then(info => {
+    if (info.host === Office.HostType.Outlook) {
+      hostStatus.textContent = "Running in Outlook.";
+    } else {
+      showPreview("Browser preview of the Outlook pane.");
+    }
+  }).catch(error => {
+    showPreview("Office.js could not initialize. You can still run the browser preview.");
     console.error("Office initialization failed.", error);
   });
 } else {
-  hostStatus.textContent = "Office.js could not load. Check access to the Microsoft CDN.";
-  document.querySelector("#install").hidden = false;
+  showPreview("Office.js could not load. You can still run the browser preview.");
 }

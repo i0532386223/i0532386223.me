@@ -6,18 +6,49 @@
   <title>Browser to abc.localhost</title>
   <link rel="stylesheet" href="./demo.css">
   <script src="./send.js" defer></script>
+  <script src="./notebook.js" defer></script>
 </head>
 <body>
   <main>
-    <h1>Browser to localhost</h1>
-    <p>Send a test message to <code>https://abc.localhost:8443</code> on this computer.</p>
-    <form data-sender="Browser">
-      <label for="message">Test message</label>
-      <input id="message" value="Hello from the browser!" maxlength="240" required>
-      <button disabled>Send to Mac</button>
-    </form>
-    <p id="status" role="status"></p>
-    <pre id="result"></pre>
+    <header>
+      <h1>Browser to localhost</h1>
+      <p>This page is hosted on i0532386223.me. When you click the button, your browser sends an HTTPS request straight to the C++ server on this Mac.</p>
+    </header>
+
+    <section class="request" aria-labelledby="request-title">
+      <h2 id="request-title">Run the request</h2>
+      <p class="endpoint"><code>GET https://abc.localhost:8443/reply</code></p>
+      <button id="send" type="button" disabled>Send request</button>
+      <pre id="result" class="result" role="status">Waiting for a request.</pre>
+    </section>
+
+    <section aria-label="How it works">
+      <details>
+        <summary>Show the JavaScript request</summary>
+        <pre><code id="request-code"></code></pre>
+      </details>
+      <details id="server-source">
+        <summary>Show the C++ server</summary>
+        <p>cpp-httplib listens on the Mac’s IPv4 loopback interface. The single route returns a line of plain text and allows this site to read it.</p>
+        <pre><code>Loading source…</code></pre>
+      </details>
+      <details>
+        <summary>How macOS resolves the address</summary>
+        <p>Starting with macOS Tahoe 26.0, the system resolves <code>*.localhost</code> to loopback without an entry in <code>/etc/hosts</code> for the subdomain.</p>
+        <pre><code>dscacheutil -q host -a name abc.localhost</code></pre>
+        <p><a href="https://github.com/apple-oss-distributions/mDNSResponder/blob/d4658af3f5f291311c6aee4210aa6d39bda82bbe/mDNSCore/mDNS.c#L12926-L12930">Apple’s resolver code</a> · <a href="https://github.com/WebKit/WebKit/commit/aa297f89b9a6">WebKit’s macOS version note</a></p>
+      </details>
+      <details>
+        <summary>Generate the local certificate</summary>
+        <p>Run these commands from <code>Demo</code>. Approve the macOS trust prompt from <code>mkcert -install</code>. The two local servers use the same PEM files.</p>
+        <pre><code>brew install mkcert
+mkcert -install
+mkdir -p .local
+mkcert -cert-file .local/abc.localhost.pem \
+       -key-file .local/abc.localhost-key.pem abc.localhost</code></pre>
+        <p><a href="https://github.com/FiloSottile/mkcert#installation">mkcert documentation</a></p>
+      </details>
+    </section>
   </main>
 </body>
 </html>

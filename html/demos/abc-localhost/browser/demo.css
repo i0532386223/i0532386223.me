@@ -1,12 +1,78 @@
 :root {
   color-scheme: light dark;
-  font: 100%/1.5 Inter, system-ui, sans-serif;
+  font-family: Inter, system-ui, sans-serif;
+  line-height: 1.55;
+  --background: #f3f6fb;
+  --panel: #fff;
+  --inset: #edf2f9;
+  --text: #192841;
+  --muted: #42536b;
+  --line: #ccd6e5;
+  --accent: #1547a0;
+  --button: #164bab;
+  --button-text: #fff;
+  --success: #075239;
+  --failure: #a02329;
 }
-main { max-width: 36rem; margin: 2.5rem auto; padding: 0 1rem; }
-h1 { font-size: clamp(1.4rem, 5vw, 2rem); line-height: 1.2; }
-label, input { display: block; }
-input, button { font: inherit; padding: .45rem .7rem; margin: .4rem 0; }
-input { width: 100%; box-sizing: border-box; }
-button { cursor: pointer; }
-code, pre { overflow-wrap: anywhere; }
-pre { white-space: pre-wrap; }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #111927;
+    --panel: #192335;
+    --inset: #121b2b;
+    --text: #ecf2ff;
+    --muted: #c2cee1;
+    --line: #43516a;
+    --accent: #a5c7ff;
+    --button: #a5c7ff;
+    --button-text: #142c54;
+    --success: #9fe0c4;
+    --failure: #ffb8be;
+  }
+}
+
+body { margin: 0; background: var(--background); color: var(--text); }
+main { max-width: 46rem; margin: clamp(1.25rem, 6vw, 4rem) auto; padding-inline: clamp(0.9rem, 4vw, 2rem); }
+header { margin-bottom: 1.25rem; }
+h1, h2 { line-height: 1.16; margin: 0; }
+h1 { font-size: clamp(1.8rem, 6vw, 2.8rem); letter-spacing: -0.035em; }
+h2 { font-size: 1.15rem; }
+p { margin: 0.65rem 0 0; }
+header p, .host { color: var(--muted); }
+.host, .install { font-size: 0.875rem; }
+
+.request, details { border: 1px solid var(--line); border-radius: 0.65rem; background: var(--panel); }
+.request { padding: clamp(0.9rem, 4vw, 1.45rem); margin-bottom: 1rem; }
+.endpoint { margin-bottom: 0.85rem; overflow-wrap: anywhere; }
+button {
+  border: 0;
+  border-radius: 0.36rem;
+  padding: 0.55rem 0.9rem;
+  background: var(--button);
+  color: var(--button-text);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+button:not(:disabled):hover { filter: brightness(0.92); }
+button:disabled { opacity: 0.68; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+a { color: var(--accent); }
+details { margin-bottom: 0.55rem; padding-inline: 1rem; }
+details[open] { padding-bottom: 0.85rem; }
+summary { padding-block: 0.65rem; font-weight: 620; cursor: pointer; }
+summary::marker { color: var(--accent); }
+details p { color: var(--muted); font-size: 0.92rem; }
+
+code, pre { font-family: "IBM Plex Mono", "SFMono-Regular", ui-monospace, monospace; }
+pre {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem;
+  border-radius: 0.35rem;
+  background: var(--inset);
+  font-size: 0.81rem;
+  overflow-x: auto;
+}
+.result { white-space: pre-wrap; overflow-wrap: anywhere; }
+.result[data-state="success"] { color: var(--success); }
+.result[data-state="error"] { color: var(--failure); }

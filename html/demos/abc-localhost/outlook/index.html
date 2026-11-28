@@ -3,25 +3,56 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Local Reply · Outlook</title>
+  <title>Outlook to abc.localhost</title>
   <link rel="stylesheet" href="./demo.css">
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
   <script src="./pane.js" defer></script>
   <script src="./send.js" defer></script>
+  <script src="./notebook.js" defer></script>
 </head>
 <body>
   <main>
-    <h1>Local Reply</h1>
-    <p id="host">Connecting to Outlook…</p>
-    <p>Send this text to <code>https://abc.localhost:8443</code> on this computer.</p>
-    <form>
-      <label for="message">Test message</label>
-      <input id="message" value="Hello from the Outlook add-in!" maxlength="240" required>
-      <button disabled>Send to Mac</button>
-    </form>
-    <p id="status" role="status"></p>
-    <pre id="result"></pre>
-    <p id="install" hidden><a href="./manifest.xml" download>Download the Outlook manifest</a></p>
+    <header>
+      <h1>Outlook to localhost</h1>
+      <p>Outlook loads this hosted page as the Local Reply task pane. The pane sends one HTTPS request to its C++ server on this Mac.</p>
+      <p id="host" class="host" role="status">Connecting to Outlook…</p>
+    </header>
+
+    <section class="request" aria-labelledby="request-title">
+      <h2 id="request-title">Run the request</h2>
+      <p class="endpoint"><code>GET https://abc.localhost:8444/reply</code></p>
+      <button id="send" type="button" disabled>Send request</button>
+      <pre id="result" class="result" role="status">Waiting for a request.</pre>
+    </section>
+
+    <section aria-label="How it works">
+      <details>
+        <summary>Show the JavaScript request</summary>
+        <pre><code id="request-code"></code></pre>
+      </details>
+      <details id="server-source">
+        <summary>Show the C++ server</summary>
+        <p>cpp-httplib listens on a separate loopback port for this demo. It returns a fixed line of text. The request carries no Outlook message data.</p>
+        <pre><code>Loading source…</code></pre>
+      </details>
+      <details>
+        <summary>How macOS resolves the address</summary>
+        <p>Starting with macOS Tahoe 26.0, the system resolves <code>*.localhost</code> to loopback without an entry in <code>/etc/hosts</code> for the subdomain.</p>
+        <pre><code>dscacheutil -q host -a name abc.localhost</code></pre>
+        <p><a href="https://github.com/apple-oss-distributions/mDNSResponder/blob/d4658af3f5f291311c6aee4210aa6d39bda82bbe/mDNSCore/mDNS.c#L12926-L12930">Apple’s resolver code</a> · <a href="https://github.com/WebKit/WebKit/commit/aa297f89b9a6">WebKit’s macOS version note</a></p>
+      </details>
+      <details>
+        <summary>Generate the local certificate</summary>
+        <p>Run these commands from <code>Demo</code>. Approve the macOS trust prompt from <code>mkcert -install</code>. The two local servers use the same PEM files.</p>
+        <pre><code>brew install mkcert
+mkcert -install
+mkdir -p .local
+mkcert -cert-file .local/abc.localhost.pem \
+       -key-file .local/abc.localhost-key.pem abc.localhost</code></pre>
+        <p><a href="https://github.com/FiloSottile/mkcert#installation">mkcert documentation</a></p>
+      </details>
+    </section>
+    <p id="install" class="install" hidden><a href="./manifest.xml" download>Download the Outlook manifest</a></p>
   </main>
 </body>
 </html>
