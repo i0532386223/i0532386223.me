@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./demo.css?v=8">
   <script src="./send.js?v=4" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
-  <script src="./sources.js?v=6" defer></script>
+  <script src="./sources.js?v=7" defer></script>
   <script src="./notebook.js?v=5" defer></script>
 </head>
 <body>
@@ -61,7 +61,7 @@ sudo "$browser_build_dir/bin/BrowserServer" \
           <strong>Check the local server and its certificate.</strong>
           <p>Open <a href="https://browser-test.localhost:80/" target="_blank" rel="noopener"><code>https://browser-test.localhost:80/</code></a> in a new tab. A page that says <code>hello</code> confirms that the server responds over HTTPS.</p>
           <p>Open <a href="https://browser-tests.localhost:80/" target="_blank" rel="noopener"><code>https://browser-tests.localhost:80/</code></a> with the extra <code>s</code>. Both names reach the same loopback port. The certificate covers <code>browser-test.localhost</code>, so the browser shows a certificate warning before it can send an HTTP request.</p>
-          <p>To see the name in Chrome’s Certificate Viewer, open <strong>Details</strong>. Under <strong>Extensions</strong>, select <strong>Certificate Subject Alternative Name</strong> (SAN). The <strong>DNS Name</strong> entry shows <code>browser-test.localhost</code>.</p>
+          <p>In Chrome’s Certificate Viewer, open <strong>Details</strong> and select the bottom entry in <strong>Certificate Hierarchy</strong>. Scroll the <strong>Certificate Fields</strong> list to <strong>Extensions</strong> and select <strong>Certificate Subject Alternative Name</strong> (SAN). The <strong>Field Value</strong> box shows <code>DNS Name: browser-test.localhost</code>.</p>
         </li>
         <li>
           <strong>Send the test request.</strong> Click <strong>Send request</strong> below. If Chrome asks for loopback access, select <strong>Allow</strong>. The expected result is <code>HTTP 200</code> and <code>Hello from the Browser HTTPS server.</code>
