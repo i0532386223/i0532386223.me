@@ -1,6 +1,6 @@
 // Local HTTPS server for the browser demo. It uses header-only cpp-httplib
-// with OpenSSL. It listens on 127.0.0.1:80 and accepts GET /reply with
-// no body. It returns HTTP 200 and a plain-text greeting to the demo origin.
+// with OpenSSL. It listens on 127.0.0.1:80. GET / checks the local server.
+// GET /reply returns a plain-text greeting to the hosted demo.
 // Library: https://github.com/yhirose/cpp-httplib
 
 // Enable HTTPS in cpp-httplib through OpenSSL.
@@ -28,6 +28,13 @@ int main(int argc, char* argv[]) {
         std::cout << "Could not load the certificate or key. Check the PEM files.\n";
         return EXIT_FAILURE;
     }
+
+    // A direct browser visit checks the listener and TLS before the hosted request.
+    server.Get("/", [](const httplib::Request&, httplib::Response& response) {
+        response.set_header("Cache-Control", "no-store");
+        response.set_content("hello", "text/plain; charset=utf-8");
+        std::cout << "Return hello for GET / (HTTP 200).\n";
+    });
 
     server.Get("/reply", [](const httplib::Request& request, httplib::Response& response) {
         // Origin identifies the site that sent the browser request.
@@ -69,7 +76,7 @@ int main(int argc, char* argv[]) {
         }
     }
 
-    std::cout << "Ready at https://browser-test.localhost:80/reply\n";
+    std::cout << "Ready at https://browser-test.localhost:80/ (GET / and GET /reply).\n";
     if (!server.listen_after_bind()) {
         std::cout << "The HTTPS listener failed.\n";
         return EXIT_FAILURE;
