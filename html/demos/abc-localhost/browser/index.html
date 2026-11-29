@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>From i0532386223.me to localhost</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css" integrity="sha384-wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH" crossorigin="anonymous">
-  <link rel="stylesheet" href="./demo.css?v=6">
+  <link rel="stylesheet" href="./demo.css?v=7">
   <script src="./send.js?v=4" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
-  <script src="./notebook.js?v=4" defer></script>
+  <script src="./sources.js?v=1" defer></script>
+  <script src="./notebook.js?v=5" defer></script>
 </head>
 <body>
   <main>
@@ -33,7 +34,7 @@
     </section>
 
     <figure class="request-flow">
-      <img src="./request-flow.png" width="1152" height="344" alt="Cloudflare Pages serves the files. Your browser sends GET /reply to the local C++ server, which returns HTTP 200.">
+      <img src="./request-flow.png?v=2" width="1152" height="344" alt="Cloudflare Pages serves the files. The browser sends GET to browser-test.localhost:80. The local C++ server listens on 127.0.0.1:80.">
     </figure>
 
     <section aria-label="How it works">
@@ -84,14 +85,19 @@ Access-Control-Allow-Origin: https://i0532386223.me</code></pre>
         <p><strong>Google Admin.</strong> For cloud-managed Chrome, add the origin under <strong>Devices → Chrome → Settings → Users &amp; browsers → Loopback network URLs → Allowed URL patterns</strong>. <a href="https://support.google.com/chrome/a/answer/2657289?hl=en">Google Admin settings</a></p>
         <p>Open <code>chrome://policy</code>, click <strong>Reload policies</strong> and check that the policy shows the correct origin, level <strong>Mandatory</strong> and status <strong>OK</strong>. If Chrome does not accept a manual plist as mandatory, install a profile. TLS certificate trust and CORS are checked separately.</p>
       </details>
-      <details id="page-source" data-source="./">
-        <summary>Show the hosted HTML</summary>
-        <p><a href="./send.js?v=4" target="_blank" rel="noopener">Request JavaScript</a> · <a href="./notebook.js?v=4" target="_blank" rel="noopener">Page controls (JavaScript)</a> · <a href="./demo.css?v=6" target="_blank" rel="noopener">CSS</a></p>
-        <pre class="source-code" tabindex="0" aria-label="Hosted HTML source"><code class="language-xml">Loading source…</code></pre>
+      <details id="page-source" data-source="index.html" data-language="xml">
+        <summary>Show the hosted HTML and other files</summary>
+        <div class="source-tabs" role="group" aria-label="Hosted source files">
+          <button type="button" data-source="index.html" data-language="xml" aria-pressed="true">HTML</button>
+          <button type="button" data-source="send.js" data-language="javascript" aria-pressed="false">Request JavaScript</button>
+          <button type="button" data-source="notebook.js" data-language="javascript" aria-pressed="false">Page controls JavaScript</button>
+          <button type="button" data-source="demo.css" data-language="css" aria-pressed="false">CSS</button>
+        </div>
+        <pre class="source-code" tabindex="0" aria-label="Hosted source code"><code></code></pre>
       </details>
-      <details id="server-source" data-source="./BrowserLocalhostServer.cpp">
+      <details id="server-source" data-source="LocalhostServer.cpp" data-language="cpp">
         <summary>Show the localhost C++ server</summary>
-        <p>This copy shows the source of the server you run on the Mac. The server opens port 80 on IPv4 loopback as root, then switches to the <code>nobody</code> account before serving HTTPS.</p>
+        <p>This copy shows the source of the server you run on the Mac. The server opens port 80 on IPv4 loopback as root, then switches to the <code>nobody</code> account before serving HTTPS. <a href="https://github.com/yhirose/cpp-httplib">cpp-httplib on GitHub</a></p>
         <pre class="source-code" tabindex="0" aria-label="C++ server source"><code class="language-cpp">Loading source…</code></pre>
       </details>
       <details>

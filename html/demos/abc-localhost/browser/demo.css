@@ -101,3 +101,21 @@ main p code { overflow-wrap: anywhere; }
 .request-flow img { display: block; width: 100%; height: auto; border-radius: 0.65rem; }
 .source-code:has(> .hljs) { background: #0d1117; color: #c9d1d9; }
 .source-code > code.hljs { padding: 0; background: transparent; overflow: visible; }
+
+.source-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-block: 0.25rem 0; }
+.source-tabs button {
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--inset);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.source-tabs button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--panel);
+  color: var(--accent);
+  font-weight: 650;
+}

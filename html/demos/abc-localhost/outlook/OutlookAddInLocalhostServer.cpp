@@ -1,7 +1,8 @@
-// Local HTTPS server for Outlook Send Check. It uses header-only
+// Local HTTPS server for the Outlook send add-in. It uses header-only
 // cpp-httplib with OpenSSL and listens on 127.0.0.1:81. POST /check
 // takes the form field marker=present or marker=absent. HTTP 200 returns
 // {"allow":false} for a marked draft or {"allow":true} for a clean draft.
+// Library: https://github.com/yhirose/cpp-httplib
 
 // Enable HTTPS in cpp-httplib through OpenSSL.
 #define CPPHTTPLIB_OPENSSL_SUPPORT

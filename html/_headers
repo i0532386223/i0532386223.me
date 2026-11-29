@@ -27,9 +27,6 @@
   ! X-Frame-Options
   Content-Security-Policy: default-src 'none'; script-src 'self' https://officeapis.public.onecdn.static.microsoft; connect-src 'self' https://officeapis.public.onecdn.static.microsoft https://outlook-test.localhost:81; base-uri 'none'; form-action 'none'; frame-ancestors https://outlook.live.com https://outlook.office.com https://outlook.office365.com https://outlook.cloud.microsoft
 
-/demos/abc-localhost/outlook/manifest.xml
-  Content-Disposition: attachment; filename="manifest.xml"
-
 /
   Cache-Control: public, max-age=0, must-revalidate, no-transform
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'

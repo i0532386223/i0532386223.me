@@ -85,3 +85,21 @@ main p code { overflow-wrap: anywhere; }
 @media (prefers-color-scheme: dark) {
   .processing-note { color: #ffb6c2; background: #38232f; }
 }
+
+.source-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-block: 0.25rem 0; }
+.source-tabs button {
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--inset);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.source-tabs button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--panel);
+  color: var(--accent);
+  font-weight: 650;
+}

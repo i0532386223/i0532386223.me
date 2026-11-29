@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Outlook Send Check via localhost</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css" integrity="sha384-wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH" crossorigin="anonymous">
-  <link rel="stylesheet" href="./demo.css?v=6">
+  <link rel="stylesheet" href="./demo.css?v=7">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
-  <script src="./notebook.js?v=4" defer></script>
+  <script src="./sources.js?v=1" defer></script>
+  <script src="./notebook.js?v=5" defer></script>
 </head>
 <body>
   <main>
@@ -18,12 +19,12 @@
     </header>
 
     <section class="card" aria-labelledby="install-title">
-      <h2 id="install-title">Install Local Send Check</h2>
-      <p>The <a href="./manifest.xml" download>XML manifest</a> registers the hosted add-in. Its runtime is <a href="https://i0532386223.me/demos/abc-localhost/outlook/events"><code>https://i0532386223.me/demos/abc-localhost/outlook/events</code></a> and the runtime loads <a href="./events.js"><code>events.js</code></a>. The manifest requests <code>ReadWriteItem</code> to add the note to the draft.</p>
+      <h2 id="install-title">Test the Outlook send add-in</h2>
+      <p>The XML manifest registers the hosted add-in. Its runtime is <a href="https://i0532386223.me/demos/abc-localhost/outlook/events"><code>https://i0532386223.me/demos/abc-localhost/outlook/events</code></a> and the runtime loads <a href="./events.js"><code>events.js</code></a>. The manifest requests <code>ReadWriteItem</code> to add the note to the draft.</p>
       <ol class="steps">
         <li><a href="#local-server">Build and start OutlookServer</a> on the Mac where you open Outlook.</li>
-        <li><a href="./manifest.xml" download>Download manifest.xml</a>. Sign in to a test mailbox and <a href="https://outlook.live.com/mail/inclientstore" target="_blank" rel="noopener">open the Outlook.com add-ins dialog</a>.</li>
-        <li>Select <strong>My add-ins → Custom Addins → Add a custom add-in → Add from File</strong> and choose <code>manifest.xml</code>. Look for <strong>Local Send Check</strong> in the installed list. <a href="https://learn.microsoft.com/en-us/office/dev/add-ins/outlook/sideload-outlook-add-ins-for-testing#sideload-manually">Microsoft’s install guide</a></li>
+        <li>Sign in to a test mailbox and <a href="https://outlook.live.com/mail/inclientstore" target="_blank" rel="noopener">open the Outlook.com add-ins dialog</a>.</li>
+        <li>Select <strong>My add-ins → Custom Addins → Add a custom add-in → Add from File</strong>. From the project folder, choose <a href="./manifest.xml"><code>Demo/02-Outlook/Hosted Outlook Add-in/manifest.xml</code></a>. Look for <strong>Local Send Check</strong> in the installed list. <a href="https://learn.microsoft.com/en-us/office/dev/add-ins/outlook/sideload-outlook-add-ins-for-testing#sideload-manually">Microsoft’s install guide</a></li>
         <li><a href="#chrome-prompt">Allow loopback access for Outlook.com</a> if your browser requires it.</li>
         <li>In Outlook.com, select <strong>New mail</strong> and address the draft to your own test address.</li>
         <li>To block the draft, include <code>[BLOCK-SEND]</code> in the message body and select <strong>Send</strong>. Outlook shows the Smart Alerts dialog. Choose <strong>Don't Send</strong> to return to the draft.</li>
@@ -58,7 +59,7 @@ marker=present</code></pre>
     </section>
 
     <figure class="request-flow">
-      <img src="./request-flow.png" width="1152" height="344" alt="Cloudflare Pages hosts the add-in. Outlook runs OnMessageSend in the browser, and the local C++ server returns the send decision.">
+      <img src="./request-flow.png?v=2" width="1152" height="344" alt="Cloudflare Pages hosts the add-in. Outlook sends POST to outlook-test.localhost:81. The local C++ server listens on 127.0.0.1:81.">
     </figure>
 
     <section aria-label="How it works">
@@ -106,18 +107,23 @@ Access-Control-Allow-Origin: https://i0532386223.me</code></pre>
         <p><strong>Google Admin.</strong> For cloud-managed Chrome, add the relevant origin under <strong>Devices → Chrome → Settings → Users &amp; browsers → Loopback network URLs → Allowed URL patterns</strong>. <a href="https://support.google.com/chrome/a/answer/2657289?hl=en">Google Admin settings</a></p>
         <p>Open <code>chrome://policy</code>, click <strong>Reload policies</strong> and check the origin, level <strong>Mandatory</strong> and status <strong>OK</strong>. Use a profile for persistent macOS settings. Outlook must delegate loopback access to the event frame. Chrome checks TLS certificate trust and CORS separately. <a href="https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access">Chrome local access</a></p>
       </details>
-      <details id="script-source" data-source="./events.js">
+      <details id="script-source" data-source="events.js" data-language="javascript">
         <summary>Show the OnMessageSend JavaScript</summary>
         <pre class="source-code" tabindex="0" aria-label="Outlook add-in JavaScript"><code class="language-javascript">Loading source…</code></pre>
       </details>
-      <details id="page-source" data-source="./">
-        <summary>Show the hosted HTML</summary>
-        <p><a href="./manifest.xml" download>Manifest</a> · <a href="./events.js" target="_blank" rel="noopener">Outlook event JavaScript</a> · <a href="./notebook.js?v=4" target="_blank" rel="noopener">Source viewer JavaScript</a> · <a href="./demo.css?v=6" target="_blank" rel="noopener">CSS</a></p>
-        <pre class="source-code" tabindex="0" aria-label="Hosted HTML source"><code class="language-xml">Loading source…</code></pre>
+      <details id="page-source" data-source="index.html" data-language="xml">
+        <summary>Show the hosted HTML and other files</summary>
+        <div class="source-tabs" role="group" aria-label="Hosted source files">
+          <button type="button" data-source="index.html" data-language="xml" aria-pressed="true">HTML</button>
+          <button type="button" data-source="events.js" data-language="javascript" aria-pressed="false">Event JavaScript</button>
+          <button type="button" data-source="notebook.js" data-language="javascript" aria-pressed="false">Page controls JavaScript</button>
+          <button type="button" data-source="demo.css" data-language="css" aria-pressed="false">CSS</button>
+        </div>
+        <pre class="source-code" tabindex="0" aria-label="Hosted source code"><code></code></pre>
       </details>
-      <details id="server-source" data-source="./OutlookLocalhostServer.cpp">
+      <details id="server-source" data-source="OutlookAddInLocalhostServer.cpp" data-language="cpp">
         <summary>Show the localhost C++ server</summary>
-        <p>This copy shows the source of the server you run on the Mac. The server opens port 81 on IPv4 loopback as root, then switches to the <code>nobody</code> account. It accepts <code>POST /check</code> with the marker state.</p>
+        <p>This copy shows the source of the server you run on the Mac. The server opens port 81 on IPv4 loopback as root, then switches to the <code>nobody</code> account. It accepts <code>POST /check</code> with the marker state. <a href="https://github.com/yhirose/cpp-httplib">cpp-httplib on GitHub</a></p>
         <pre class="source-code" tabindex="0" aria-label="C++ server source"><code class="language-cpp">Loading source…</code></pre>
       </details>
       <details>

@@ -1,6 +1,7 @@
 // Local HTTPS server for the browser demo. It uses header-only cpp-httplib
 // with OpenSSL. It listens on 127.0.0.1:80 and accepts GET /reply with
 // no body. It returns HTTP 200 and a plain-text greeting to the demo origin.
+// Library: https://github.com/yhirose/cpp-httplib
 
 // Enable HTTPS in cpp-httplib through OpenSSL.
 #define CPPHTTPLIB_OPENSSL_SUPPORT
