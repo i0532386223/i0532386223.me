@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>From i0532386223.me to localhost</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css" integrity="sha384-wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH" crossorigin="anonymous">
-  <link rel="stylesheet" href="./demo.css?v=7">
+  <link rel="stylesheet" href="./demo.css?v=8">
   <script src="./send.js?v=4" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
-  <script src="./sources.js?v=2" defer></script>
+  <script src="./sources.js?v=3" defer></script>
   <script src="./notebook.js?v=5" defer></script>
 </head>
 <body>
@@ -18,6 +18,50 @@
       <p>This hosted page lets your browser send an HTTPS request to a C++ server on this Mac.</p>
       <p><strong>Hosting</strong> · Cloudflare Pages serves the HTML and JavaScript through its Asset Server Worker. The shared file handler is written in TypeScript and runs on the C++ Workers runtime. <a href="#hosting">Hosting details</a></p>
     </header>
+
+    <section class="setup" aria-labelledby="setup-title">
+      <h2 id="setup-title">Set up the local HTTPS server</h2>
+      <p>Use macOS Tahoe 26.0 or later with Xcode, Homebrew and a local copy of the project. Run the commands in Terminal from any directory on the Mac where you open this page. The setup files go in <code>~/.local/browser-https-demo</code>.</p>
+      <ol class="steps">
+        <li>
+          <strong>Install mkcert.</strong> This tool creates local certificates. Install OpenSSL for the C++ server at the same time. <a href="https://github.com/FiloSottile/mkcert#installation">mkcert installation guide</a>
+          <pre><code>brew install mkcert openssl@3</code></pre>
+        </li>
+        <li>
+          <strong>Install and trust the local root certificate.</strong> Run this once on the Mac and approve the macOS trust prompt.
+          <pre><code>mkcert -install</code></pre>
+        </li>
+        <li>
+          <strong>Generate the server certificate and private key.</strong> mkcert uses the local root to sign the certificate for <code>browser-test.localhost</code>.
+          <pre><code>browser_demo_dir="$HOME/.local/browser-https-demo"
+mkdir -m 700 -p "$browser_demo_dir" &amp;&amp; \
+mkcert -cert-file "$browser_demo_dir/browser-test.localhost.pem" \
+  -key-file "$browser_demo_dir/browser-test.localhost-key.pem" \
+  browser-test.localhost</code></pre>
+        </li>
+        <li>
+          <strong>Build and start BrowserServer.</strong> Set <code>browser_demo_project</code> to the full path to <code>BrowserServer.xcodeproj</code> on your Mac. The server needs <code>sudo</code> to open port 80. Wait for <code>Ready at https://browser-test.localhost:80/reply</code> and leave Terminal running.
+          <pre><code>browser_demo_dir="$HOME/.local/browser-https-demo"
+browser_demo_project="$HOME/Documents/ChatGPT/Outlook Plugin/Demo/01-Browser/Local Web Server/BrowserServer.xcodeproj"
+curl -fL https://raw.githubusercontent.com/yhirose/cpp-httplib/v0.68.0/httplib.h \
+  -o "$browser_demo_dir/httplib.h" &amp;&amp; \
+xcodebuild -project "$browser_demo_project" \
+  -scheme BrowserServer -configuration Debug \
+  -destination "platform=macOS,arch=$(uname -m)" \
+  -derivedDataPath "$browser_demo_dir/DerivedData" -quiet build \
+  HEADER_SEARCH_PATHS="\"$browser_demo_dir\"" \
+  SYMROOT="$browser_demo_dir/build/Products" \
+  OBJROOT="$browser_demo_dir/build/Intermediates.noindex" \
+  CODE_SIGN_IDENTITY=- CONFIGURATION_BUILD_DIR="$browser_demo_dir/bin" &amp;&amp; \
+sudo "$browser_demo_dir/bin/BrowserServer" \
+  "$browser_demo_dir/browser-test.localhost.pem" \
+  "$browser_demo_dir/browser-test.localhost-key.pem"</code></pre>
+        </li>
+        <li>
+          <strong>Send the test request.</strong> Click <strong>Send request</strong> below. If Chrome asks for loopback access, select <strong>Allow</strong>. The expected result is <code>HTTP 200</code> and <code>Hello from the Browser HTTPS server.</code>
+        </li>
+      </ol>
+    </section>
 
     <section class="request" aria-labelledby="request-title">
       <h2 id="request-title">Run the request</h2>
@@ -99,17 +143,6 @@ Access-Control-Allow-Origin: https://i0532386223.me</code></pre>
         <summary>Show the localhost C++ server</summary>
         <p>This copy shows the source of the server you run on the Mac. The server opens port 80 on IPv4 loopback as root, then switches to the <code>nobody</code> account before serving HTTPS. <a href="https://github.com/yhirose/cpp-httplib">cpp-httplib on GitHub</a></p>
         <pre class="source-code" tabindex="0" aria-label="C++ server source"><code class="language-cpp">Loading source…</code></pre>
-      </details>
-      <details>
-        <summary>Generate the local certificate</summary>
-        <p>Run these commands from <code>Demo</code>. Approve the macOS trust prompt from <code>mkcert -install</code>. The browser server has its own certificate and key.</p>
-        <pre><code>brew install mkcert
-mkcert -install
-mkdir -m 700 -p .local
-mkcert -cert-file .local/browser-test.localhost.pem \
-       -key-file .local/browser-test.localhost-key.pem \
-       browser-test.localhost</code></pre>
-        <p><a href="https://github.com/FiloSottile/mkcert#installation">mkcert documentation</a></p>
       </details>
     </section>
   </main>

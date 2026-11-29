@@ -41,8 +41,12 @@ p { margin: 0.65rem 0 0; }
 header p, .host { color: var(--muted); }
 .host, .install { font-size: 0.875rem; }
 
-.request, details { border: 1px solid var(--line); border-radius: 0.65rem; background: var(--panel); }
-.request { padding: clamp(0.9rem, 4vw, 1.45rem); margin-bottom: 1rem; }
+.setup, .request, details { border: 1px solid var(--line); border-radius: 0.65rem; background: var(--panel); }
+.setup, .request { padding: clamp(0.9rem, 4vw, 1.45rem); margin-bottom: 1rem; }
+.steps { margin: 0.75rem 0 0; padding-inline-start: 1.4rem; }
+.steps li + li { margin-top: 0.95rem; }
+.steps code { overflow-wrap: anywhere; }
+.steps pre { margin-top: 0.45rem; white-space: pre-wrap; }
 .addresses {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
