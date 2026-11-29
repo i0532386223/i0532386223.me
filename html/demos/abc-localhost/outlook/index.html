@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css" integrity="sha384-wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH" crossorigin="anonymous">
   <link rel="stylesheet" href="./demo.css?v=7">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
-  <script src="./sources.js?v=3" defer></script>
+  <script src="./sources.js?v=4" defer></script>
   <script src="./notebook.js?v=5" defer></script>
 </head>
 <body>
@@ -15,7 +15,7 @@
     <header>
       <h1>Outlook Send Check via localhost</h1>
       <p><strong>i0532386223.me</strong> hosts the Outlook add-in and this guide on Cloudflare Pages. Its Asset Server Worker serves the static files through a shared TypeScript handler on the C++ Workers runtime. <a href="#hosting">Hosting details</a></p>
-      <p>When you select <strong>Send</strong> in Outlook.com, the add-in adds a note to the draft and asks the local HTTPS C++ server whether Outlook can send it.</p>
+      <p>When you select <strong>Send</strong> in Outlook.com, the add-in asks the local HTTPS server for a send decision and a note for the draft.</p>
     </header>
 
     <section class="card" aria-labelledby="install-title">
@@ -30,10 +30,10 @@
         <li>To block the draft, include <code>[BLOCK-SEND]</code> in the message body and select <strong>Send</strong>. Outlook shows the Smart Alerts dialog. Choose <strong>Don't Send</strong> to return to the draft.</li>
         <li>To let the draft go through, omit or remove <code>[BLOCK-SEND]</code> and select <strong>Send</strong>.</li>
       </ol>
-      <p>For both outcomes, the add-in puts a note like this at the top of the draft.</p>
+      <p>For both outcomes, the add-in puts the server's note at the top of the draft.</p>
       <p class="processing-note"><strong>Processed by Outlook Send Check</strong><br>
         <code>https://i0532386223.me/demos/abc-localhost/outlook/events</code><br>
-        First processed at (UTC): 2026-11-29T18:30:00.000Z<br>
+        First processed at (UTC): 2026-11-29T18:30:00Z<br>
         Browser user agent: Mozilla/5.0 … Safari/605.1.15</p>
       <p>HTML mail shows the note in dark red. Plain-text mail shows the same information as text. OutlookServer sees <code>127.0.0.1</code> as the peer address for the local request.</p>
     </section>
@@ -52,10 +52,13 @@ marker=present</code></pre>
         <div>
           <h3>Response from OutlookServer</h3>
           <pre class="wire example-reply"><code>HTTP 200
-{"allow":false}</code></pre>
+{
+  "allow": false,
+  "note": "Processed by Outlook Send Check\nhttps://i0532386223.me/demos/abc-localhost/outlook/events\nFirst processed at (UTC): 2026-11-29T18:30:00Z\nBrowser user agent: Mozilla/5.0 … Safari/605.1.15"
+}</code></pre>
         </div>
       </div>
-      <p>The add-in passes this decision to Outlook with <code>event.completed()</code>. For <code>marker=absent</code>, the server returns <code>{"allow":true}</code> and Outlook can continue sending.</p>
+      <p>The add-in inserts <code>note</code> and passes <code>allow</code> to Outlook with <code>event.completed()</code>. With <code>marker=absent</code>, the server sets <code>allow</code> to <code>true</code> and Outlook can continue sending. The server prints the JSON response in its terminal.</p>
     </section>
 
     <figure class="request-flow">
@@ -66,9 +69,9 @@ marker=present</code></pre>
       <details>
         <summary>Why the request works</summary>
         <ol class="steps">
-          <li><strong>Start the send check.</strong> Outlook runs the hosted event page when you select Send. Office.js reads the draft and adds the note before the HTTPS request. <a href="https://learn.microsoft.com/en-us/office/dev/add-ins/outlook/onmessagesend-onappointmentsend-events">Microsoft Smart Alerts</a></li>
+          <li><strong>Start the send check.</strong> Outlook runs the hosted event page when you select Send. Office.js reads the draft so the handler can send the marker state. <a href="https://learn.microsoft.com/en-us/office/dev/add-ins/outlook/onmessagesend-onappointmentsend-events">Microsoft Smart Alerts</a></li>
           <li><strong>Connect to this Mac.</strong> macOS Tahoe 26.0 and later resolves <code>*.localhost</code> to loopback without a hosts entry. The server listens at <code>127.0.0.1:81</code>. TLS checks the certificate for <code>outlook-test.localhost</code>.</li>
-          <li><strong>Apply the decision.</strong> Outlook delegates loopback access to the event frame, the browser checks any required permission and <a href="#cors">CORS</a> lets the handler read the response. If the check fails while the handler runs, it asks Outlook to stop the send.</li>
+          <li><strong>Apply the response.</strong> Outlook delegates loopback access to the event frame, the browser checks any required permission and <a href="#cors">CORS</a> lets the handler read the response. The add-in inserts the note and applies the decision. If the check fails while the handler runs, it asks Outlook to stop the send.</li>
         </ol>
         <p>The manifest uses <code>SoftBlock</code>. If Outlook cannot load the add-in, Outlook can let a message go through. Use a test mailbox and test data. <a href="https://learn.microsoft.com/en-us/office/dev/add-ins/outlook/onmessagesend-onappointmentsend-events#available-send-mode-options">Send modes</a></p>
         <pre><code>dscacheutil -q host -a name outlook-test.localhost</code></pre>

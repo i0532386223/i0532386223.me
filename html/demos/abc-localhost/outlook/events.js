@@ -4,7 +4,6 @@ const marker = "[BLOCK-SEND]";
 const endpoint = "https://outlook-test.localhost:81/check";
 const logPrefix = "[me.i0532386223.LocalSendCheck]";
 const stampTitle = "Processed by Outlook Send Check";
-const addInUrl = "https://i0532386223.me/demos/abc-localhost/outlook/events";
 
 function readOfficeResult(operation, failureMessage) {
   return new Promise((resolve, reject) => {
@@ -18,22 +17,18 @@ function readOfficeResult(operation, failureMessage) {
   });
 }
 
-async function addProcessingNote(body, draft, signal) {
+async function addProcessingNote(body, draft, serverNote, signal) {
   // A blocked draft keeps its first note when the user retries.
   if (draft.trimStart().startsWith(stampTitle)) return;
 
   const format = await readOfficeResult(callback => body.getTypeAsync(callback), "Could not read the draft format.");
   signal.throwIfAborted();
-  const lines = [
-    stampTitle,
-    addInUrl,
-    "First processed at (UTC): " + new Date().toISOString(),
-    "Browser user agent: " + (globalThis.navigator?.userAgent || "Unavailable").slice(0, 512)
-  ];
-  let note = lines.join("\n") + "\n\n";
+  let note = serverNote + "\n\n";
   if (format === Office.CoercionType.Html) {
-    // Treat the browser string as text before Outlook inserts it into the HTML body.
-    const safeLines = lines.map(line => line.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"));
+    // Escape the server text before adding the HTML formatting for the draft.
+    const safeLines = serverNote.split(/\r?\n/).map(line =>
+      line.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+    );
     note = '<p style="color:#8b2338"><strong>' + safeLines[0] + "</strong><br>" +
       safeLines.slice(1).join("<br>") + "</p>";
   }
@@ -50,8 +45,6 @@ async function getDecision(signal) {
     "Could not read the draft.");
   if (typeof draft !== "string") throw new Error("Outlook returned no draft text.");
   signal.throwIfAborted();
-  await addProcessingNote(draftBody, draft, signal);
-  signal.throwIfAborted();
   // The request contains only the marker state. URLSearchParams creates a form body.
   const body = new URLSearchParams({ marker: draft.toUpperCase().includes(marker) ? "present" : "absent" });
   console.info(logPrefix, "Send the marker state to OutlookServer.");
@@ -67,6 +60,16 @@ async function getDecision(signal) {
   if (response.status !== 200) throw new Error("OutlookServer returned HTTP " + response.status + ".");
   const reply = await response.json();
   if (typeof reply?.allow !== "boolean") throw new Error("OutlookServer returned an invalid decision.");
+  signal.throwIfAborted();
+  if (reply.note === undefined) {
+    // An older server sends only the decision. Keep its send result during updates.
+    console.warn(logPrefix, "OutlookServer returned a decision without a processing note.");
+  } else {
+    if (typeof reply.note !== "string" || !reply.note.trim()) {
+      throw new Error("OutlookServer returned an invalid processing note.");
+    }
+    await addProcessingNote(draftBody, draft, reply.note, signal);
+  }
   return reply.allow;
 }
 
