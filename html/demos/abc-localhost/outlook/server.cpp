@@ -24,40 +24,39 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
 
-    // The add-in sends two short form fields. Bound the amount of data read.
+    // The add-in sends one short form field. Limit the request size.
     server.set_payload_max_length(128);
-    server.Post("/reply", [](const httplib::Request& request, httplib::Response& response) {
-        std::cout << "Handle POST /reply. Check the request origin.\n";
-        // The browser sets Origin from the hosted pane URL. Accept that origin
+    server.Post("/check", [](const httplib::Request& request, httplib::Response& response) {
+        std::cout << "Handle POST /check. Check the Outlook runtime origin.\n";
+        // The browser sets Origin from the hosted event page. Accept that origin
         // and local command-line checks without an Origin header.
         constexpr auto site = "https://i0532386223.me";
         const auto origin = request.get_header_value("Origin");
         if (!origin.empty() && origin != site) {
             response.status = 403;
-            std::cout << "Reject POST /reply from another origin (HTTP 403).\n";
+            std::cout << "Reject POST /check from another origin (HTTP 403).\n";
             return;
         }
-        // The hosted pane and this server have different origins.
-        // This CORS header lets JavaScript from the allowed origin read the reply.
+        // This CORS header lets the Outlook event script read the decision.
         response.set_header("Access-Control-Allow-Origin", site);
-        // Keep the reply out of HTTP caches so each pane launch shows a live response.
+        // Each Send action needs its own decision. Tell HTTP caches not to store it.
         response.set_header("Cache-Control", "no-store");
 
-        // cpp-httplib reads URL-encoded form fields into params. Accept body fields only.
-        const auto host = request.get_param_value("host");
-        const auto platform = request.get_param_value("platform");
-        if (request.target.find('?') != std::string::npos || request.params.size() != 2 ||
-            host != "Outlook" || platform.empty()) {
+        // cpp-httplib reads URL-encoded form fields into params. Read one body field.
+        const auto marker = request.get_param_value("marker");
+        if (request.target.find('?') != std::string::npos || request.params.size() != 1 ||
+            (marker != "present" && marker != "absent")) {
             response.status = 400;
-            response.set_content("Expected a form body with host=Outlook and a platform.\n",
+            response.set_content("Expected marker=present or marker=absent in the form body.\n",
                                  "text/plain; charset=utf-8");
             std::cout << "Reject an invalid Outlook form body (HTTP 400).\n";
             return;
         }
 
-        // Send the reply as plain UTF-8 text.
-        response.set_content("Received " + host + " on " + platform + ".\n", "text/plain; charset=utf-8");
-        std::cout << "Return the received Outlook host and platform (HTTP 200).\n";
+        // HTTP 200 means the check ran. The JSON value tells Outlook whether to send.
+        const bool allow = marker == "absent";
+        response.set_content(allow ? "{\"allow\":true}\n" : "{\"allow\":false}\n", "application/json");
+        std::cout << "Return HTTP 200. " << (allow ? "Allow send.\n" : "Block send.\n");
     });
 
     // Bind to IPv4 loopback so the server accepts connections only on this Mac.
@@ -80,7 +79,7 @@ int main(int argc, char* argv[]) {
         }
     }
 
-    std::cout << "Ready for POST https://outlook-test.localhost:81/reply\n";
+    std::cout << "Ready for POST https://outlook-test.localhost:81/check\n";
     if (!server.listen_after_bind()) {
         std::cout << "The HTTPS listener failed.\n";
         return EXIT_FAILURE;

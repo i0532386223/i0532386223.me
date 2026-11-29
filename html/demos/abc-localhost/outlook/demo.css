@@ -10,7 +10,6 @@
   --line: #ccd6e5;
   --accent: #1547a0;
   --success: #075239;
-  --failure: #a02329;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -23,7 +22,6 @@
     --line: #43516a;
     --accent: #a5c7ff;
     --success: #9fe0c4;
-    --failure: #ffb8be;
   }
 }
 
@@ -43,17 +41,6 @@ header p { color: var(--muted); }
 .steps li + li { margin-top: 0.45rem; }
 .exchange { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .card > .exchange { margin-top: 1rem; }
-button {
-  margin-top: 0.65rem;
-  border: 1px solid var(--accent);
-  border-radius: 0.36rem;
-  padding: 0.45rem 0.75rem;
-  background: var(--panel);
-  color: var(--accent);
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
-}
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 a { color: var(--accent); }
 details { margin-bottom: 0.55rem; padding-inline: 1rem; }
@@ -73,8 +60,7 @@ pre {
   overflow-x: auto;
 }
 .wire { white-space: pre-wrap; overflow-wrap: anywhere; }
-.example-reply, .result[data-state="success"] { color: var(--success); }
-.result[data-state="error"] { color: var(--failure); }
+.example-reply { color: var(--success); }
 .source-code { max-height: 20rem; overflow: auto; }
 
 @media (max-width: 650px) {

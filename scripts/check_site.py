@@ -103,7 +103,7 @@ for path in pages:
             errors.append(f'{url}: expected one CSP, got {len(policies)}')
         if ('x-content-type-options', 'nosniff') not in headers:
             errors.append(f'{url}: missing x-content-type-options')
-        if relative == 'demos/abc-localhost/outlook/index.html':
+        if relative == 'demos/abc-localhost/outlook/events.html':
             expected_ancestors = {'https://outlook.live.com', 'https://outlook.office.com',
                                   'https://outlook.office365.com', 'https://outlook.cloud.microsoft'}
             ancestors = [directive.strip().split()[1:] for policy in policies for directive in policy.split(';')

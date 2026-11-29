@@ -12,12 +12,20 @@
   X-Robots-Tag: noindex, nofollow
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://browser-test.localhost:80; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
-# Outlook opens this page in a frame. Only these Outlook web hosts can embed it.
+# The public guide can read its own sources. Outlook embeds only the event page.
 /demos/abc-localhost/outlook/*
-  ! X-Frame-Options
   Cache-Control: public, max-age=0, must-revalidate, no-transform
   X-Robots-Tag: noindex, nofollow
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://appsforoffice.microsoft.com; style-src 'self'; img-src 'self' data:; connect-src 'self' https://appsforoffice.microsoft.com https://outlook-test.localhost:81; base-uri 'none'; form-action 'none'; frame-ancestors https://outlook.live.com https://outlook.office.com https://outlook.office365.com https://outlook.cloud.microsoft
+
+/demos/abc-localhost/outlook/
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+/demos/abc-localhost/outlook/index.html
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+/demos/abc-localhost/outlook/events*
+  ! X-Frame-Options
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://officeapis.public.onecdn.static.microsoft; connect-src 'self' https://officeapis.public.onecdn.static.microsoft https://outlook-test.localhost:81; base-uri 'none'; form-action 'none'; frame-ancestors https://outlook.live.com https://outlook.office.com https://outlook.office365.com https://outlook.cloud.microsoft
 
 /demos/abc-localhost/outlook/manifest.xml
   Content-Disposition: attachment; filename="manifest.xml"

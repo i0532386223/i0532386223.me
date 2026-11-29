@@ -3,56 +3,53 @@
            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
            xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
            xsi:type="MailApp">
-  <Id>1a60f755-63c1-4ce0-9afe-393bc90970b4</Id>
-  <Version>1.2.0.0</Version>
+  <Id>9bef1a14-2268-4fd2-851c-8b7e4ef1c793</Id>
+  <Version>1.0.0.0</Version>
   <ProviderName>me.i0532386223</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="Local Reply"/>
-  <Description DefaultValue="Show the Outlook host and platform and the response from the local HTTPS server."/>
+  <DisplayName DefaultValue="Local Send Check"/>
+  <Description DefaultValue="Check the draft for a test marker before Outlook sends it."/>
   <IconUrl DefaultValue="https://i0532386223.me/demos/abc-localhost/outlook/icon-64.png"/>
   <HighResolutionIconUrl DefaultValue="https://i0532386223.me/demos/abc-localhost/outlook/icon-128.png"/>
   <SupportUrl DefaultValue="https://i0532386223.me/demos/abc-localhost/outlook/"/>
   <Hosts><Host Name="Mailbox"/></Hosts>
-  <Requirements><Sets><Set Name="Mailbox" MinVersion="1.1"/></Sets></Requirements>
+  <Requirements><Sets><Set Name="Mailbox" MinVersion="1.12"/></Sets></Requirements>
   <FormSettings>
-    <Form xsi:type="ItemRead"><DesktopSettings>
+    <Form xsi:type="ItemEdit"><DesktopSettings>
       <SourceLocation DefaultValue="https://i0532386223.me/demos/abc-localhost/outlook/"/>
-      <RequestedHeight>350</RequestedHeight>
     </DesktopSettings></Form>
   </FormSettings>
-  <Permissions>Restricted</Permissions>
-  <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
+  <Permissions>ReadItem</Permissions>
+  <Rule xsi:type="ItemIs" ItemType="Message" FormType="Edit"/>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
-    <Requirements><bt:Sets DefaultMinVersion="1.3"><bt:Set Name="Mailbox"/></bt:Sets></Requirements>
-    <Hosts><Host xsi:type="MailHost"><DesktopFormFactor>
-      <FunctionFile resid="Pane.Url"/>
-      <ExtensionPoint xsi:type="MessageReadCommandSurface">
-        <OfficeTab id="TabDefault">
-          <Group id="LocalReply.Group">
-            <Label resid="Name"/>
-            <Control xsi:type="Button" id="LocalReply.Open">
-              <Label resid="Name"/>
-              <Supertip><Title resid="Name"/><Description resid="Description"/></Supertip>
-              <Icon>
-                <bt:Image size="16" resid="Icon.16"/>
-                <bt:Image size="32" resid="Icon.32"/>
-                <bt:Image size="80" resid="Icon.80"/>
-              </Icon>
-              <Action xsi:type="ShowTaskpane"><SourceLocation resid="Pane.Url"/></Action>
-            </Control>
-          </Group>
-        </OfficeTab>
-      </ExtensionPoint>
-    </DesktopFormFactor></Host></Hosts>
-    <Resources>
-      <bt:Images>
-        <bt:Image id="Icon.16" DefaultValue="https://i0532386223.me/demos/abc-localhost/outlook/icon-16.png"/>
-        <bt:Image id="Icon.32" DefaultValue="https://i0532386223.me/demos/abc-localhost/outlook/icon-32.png"/>
-        <bt:Image id="Icon.80" DefaultValue="https://i0532386223.me/demos/abc-localhost/outlook/icon-80.png"/>
-      </bt:Images>
-      <bt:Urls><bt:Url id="Pane.Url" DefaultValue="https://i0532386223.me/demos/abc-localhost/outlook/"/></bt:Urls>
-      <bt:ShortStrings><bt:String id="Name" DefaultValue="Local Reply"/></bt:ShortStrings>
-      <bt:LongStrings><bt:String id="Description" DefaultValue="Send the Outlook host and platform to the local HTTPS server."/></bt:LongStrings>
-    </Resources>
+    <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">
+      <Requirements>
+        <bt:Sets DefaultMinVersion="1.12"><bt:Set Name="Mailbox"/></bt:Sets>
+      </Requirements>
+      <Hosts>
+        <Host xsi:type="MailHost">
+          <Runtimes>
+            <Runtime resid="Runtime.Page">
+              <Override type="javascript" resid="Runtime.Script"/>
+            </Runtime>
+          </Runtimes>
+          <DesktopFormFactor>
+            <FunctionFile resid="Runtime.Page"/>
+            <ExtensionPoint xsi:type="LaunchEvent">
+              <LaunchEvents>
+                <LaunchEvent Type="OnMessageSend" FunctionName="checkMessageOnSend" SendMode="SoftBlock"/>
+              </LaunchEvents>
+              <SourceLocation resid="Runtime.Page"/>
+            </ExtensionPoint>
+          </DesktopFormFactor>
+        </Host>
+      </Hosts>
+      <Resources>
+        <bt:Urls>
+          <bt:Url id="Runtime.Page" DefaultValue="https://i0532386223.me/demos/abc-localhost/outlook/events"/>
+          <bt:Url id="Runtime.Script" DefaultValue="https://i0532386223.me/demos/abc-localhost/outlook/events.js"/>
+        </bt:Urls>
+      </Resources>
+    </VersionOverrides>
   </VersionOverrides>
 </OfficeApp>
