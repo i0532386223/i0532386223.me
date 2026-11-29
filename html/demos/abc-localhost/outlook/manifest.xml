@@ -4,11 +4,11 @@
            xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
            xsi:type="MailApp">
   <Id>9bef1a14-2268-4fd2-851c-8b7e4ef1c793</Id>
-  <Version>1.0.0.0</Version>
+  <Version>1.1.0.0</Version>
   <ProviderName>me.i0532386223</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="Local Send Check"/>
-  <Description DefaultValue="Check the draft for a test marker before Outlook sends it."/>
+  <Description DefaultValue="Add a processing note and check the draft for a test marker before Outlook sends it."/>
   <IconUrl DefaultValue="https://i0532386223.me/demos/abc-localhost/outlook/icon-64.png"/>
   <HighResolutionIconUrl DefaultValue="https://i0532386223.me/demos/abc-localhost/outlook/icon-128.png"/>
   <SupportUrl DefaultValue="https://i0532386223.me/demos/abc-localhost/outlook/"/>
@@ -19,7 +19,7 @@
       <SourceLocation DefaultValue="https://i0532386223.me/demos/abc-localhost/outlook/"/>
     </DesktopSettings></Form>
   </FormSettings>
-  <Permissions>ReadItem</Permissions>
+  <Permissions>ReadWriteItem</Permissions>
   <Rule xsi:type="ItemIs" ItemType="Message" FormType="Edit"/>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
     <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">

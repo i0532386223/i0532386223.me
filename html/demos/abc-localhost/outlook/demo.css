@@ -67,3 +67,21 @@ pre {
   .exchange { grid-template-columns: 1fr; }
   details pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
+
+header { overflow-wrap: anywhere; }
+main p code { overflow-wrap: anywhere; }
+.request-flow { margin: 0 0 1.1rem; }
+.request-flow img { display: block; width: 100%; height: auto; border-radius: 0.65rem; }
+.source-code:has(> .hljs) { background: #0d1117; color: #c9d1d9; }
+.source-code > code.hljs { padding: 0; background: transparent; overflow: visible; }
+
+.processing-note {
+  color: #8b2338;
+  background: #fcf0f2;
+  border-inline-start: 0.22rem solid currentColor;
+  border-radius: 0.35rem;
+  padding: 0.7rem 0.9rem;
+}
+@media (prefers-color-scheme: dark) {
+  .processing-note { color: #ffb6c2; background: #38232f; }
+}

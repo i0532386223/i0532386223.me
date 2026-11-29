@@ -3,19 +3,54 @@
 const marker = "[BLOCK-SEND]";
 const endpoint = "https://outlook-test.localhost:81/check";
 const logPrefix = "[me.i0532386223.LocalSendCheck]";
+const stampTitle = "Processed by Outlook Send Check";
+const addInUrl = "https://i0532386223.me/demos/abc-localhost/outlook/events";
 
-async function getDecision(signal) {
-  console.info(logPrefix, "Read the Outlook draft as plain text.");
-  const draft = await new Promise((resolve, reject) => {
-    Office.context.mailbox.item.body.getAsync(Office.CoercionType.Text, result => {
-      if (result?.status === Office.AsyncResultStatus.Succeeded && typeof result.value === "string") {
+function readOfficeResult(operation, failureMessage) {
+  return new Promise((resolve, reject) => {
+    operation(result => {
+      if (result?.status === Office.AsyncResultStatus.Succeeded) {
         resolve(result.value);
       } else {
-        reject(new Error("Could not read the draft. Office error code: " + (result?.error?.code ?? "unknown")));
+        reject(new Error(failureMessage + " Office error code: " + (result?.error?.code ?? "unknown")));
       }
     });
   });
+}
 
+async function addProcessingNote(body, draft, signal) {
+  // A blocked draft keeps its first note when the user retries.
+  if (draft.trimStart().startsWith(stampTitle)) return;
+
+  const format = await readOfficeResult(callback => body.getTypeAsync(callback), "Could not read the draft format.");
+  signal.throwIfAborted();
+  const lines = [
+    stampTitle,
+    addInUrl,
+    "First processed at (UTC): " + new Date().toISOString(),
+    "Browser user agent: " + (globalThis.navigator?.userAgent || "Unavailable").slice(0, 512)
+  ];
+  let note = lines.join("\n") + "\n\n";
+  if (format === Office.CoercionType.Html) {
+    // Treat the browser string as text before Outlook inserts it into the HTML body.
+    const safeLines = lines.map(line => line.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"));
+    note = '<p style="color:#8b2338"><strong>' + safeLines[0] + "</strong><br>" +
+      safeLines.slice(1).join("<br>") + "</p>";
+  }
+
+  console.info(logPrefix, "Add the processing note to the draft.");
+  await readOfficeResult(callback => body.prependAsync(note, { coercionType: format }, callback),
+    "Could not add the processing note.");
+}
+
+async function getDecision(signal) {
+  console.info(logPrefix, "Read the Outlook draft as plain text.");
+  const draftBody = Office.context.mailbox.item.body;
+  const draft = await readOfficeResult(callback => draftBody.getAsync(Office.CoercionType.Text, callback),
+    "Could not read the draft.");
+  if (typeof draft !== "string") throw new Error("Outlook returned no draft text.");
+  signal.throwIfAborted();
+  await addProcessingNote(draftBody, draft, signal);
   signal.throwIfAborted();
   // The request contains only the marker state. URLSearchParams creates a form body.
   const body = new URLSearchParams({ marker: draft.toUpperCase().includes(marker) ? "present" : "absent" });
@@ -40,7 +75,7 @@ async function checkMessageOnSend(event) {
   let decision;
   try {
     const controller = new AbortController();
-    // The deadline includes the draft read and the HTTPS request.
+    // The deadline covers the Office body operations and the HTTPS request.
     const deadline = new Promise((_, reject) => {
       timer = setTimeout(() => {
         reject(new Error("The local check timed out."));
@@ -53,7 +88,7 @@ async function checkMessageOnSend(event) {
       : { allowEvent: false, errorMessage: "OutlookServer returned HTTP 200 and blocked the draft. Remove [BLOCK-SEND] and select Send again." };
   } catch (error) {
     console.error(logPrefix, "The local send check failed.", error);
-    decision = { allowEvent: false, errorMessage: "The local send check failed. Check OutlookServer, certificate trust and Chrome loopback access." };
+    decision = { allowEvent: false, errorMessage: "The send check could not finish. Check the add-in permissions, OutlookServer and loopback access." };
   } finally {
     clearTimeout(timer);
   }

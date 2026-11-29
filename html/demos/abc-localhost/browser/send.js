@@ -1,5 +1,5 @@
 async function requestReply() {
-  // Chrome sends a GET to the HTTPS server on this Mac.
+  // The browser sends a GET to the HTTPS server on this Mac.
   const response = await fetch("https://browser-test.localhost:80/reply", {
     // Skip cookies and stored HTTP authentication credentials.
     credentials: "omit",

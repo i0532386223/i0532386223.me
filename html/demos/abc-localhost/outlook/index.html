@@ -3,26 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Outlook Send Check</title>
-  <link rel="stylesheet" href="./demo.css?v=5">
-  <script src="./notebook.js?v=3" defer></script>
+  <title>Outlook Send Check via localhost</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css" integrity="sha384-wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH" crossorigin="anonymous">
+  <link rel="stylesheet" href="./demo.css?v=6">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
+  <script src="./notebook.js?v=4" defer></script>
 </head>
 <body>
   <main>
     <header>
-      <h1>Outlook Send Check</h1>
-      <p>When you select <strong>Send</strong> in Outlook.com, Smart Alerts asks the local C++ server whether the draft can be sent.</p>
+      <h1>Outlook Send Check via localhost</h1>
+      <p><strong>i0532386223.me</strong> hosts the Outlook add-in and this guide on Cloudflare Pages. Its Asset Server Worker serves the static files through a shared TypeScript handler on the C++ Workers runtime. <a href="#hosting">Hosting details</a></p>
+      <p>When you select <strong>Send</strong> in Outlook.com, the add-in adds a note to the draft and asks the local HTTPS C++ server whether Outlook can send it.</p>
     </header>
 
     <section class="card" aria-labelledby="install-title">
-      <h2 id="install-title">Install and try Local Send Check</h2>
+      <h2 id="install-title">Install Local Send Check</h2>
+      <p>The <a href="./manifest.xml" download>XML manifest</a> registers the hosted add-in. Its runtime is <a href="https://i0532386223.me/demos/abc-localhost/outlook/events"><code>https://i0532386223.me/demos/abc-localhost/outlook/events</code></a> and the runtime loads <a href="./events.js"><code>events.js</code></a>. The manifest requests <code>ReadWriteItem</code> to add the note to the draft.</p>
       <ol class="steps">
-        <li><a href="#local-server">Build and start OutlookServer</a> on the Mac that runs Chrome.</li>
+        <li><a href="#local-server">Build and start OutlookServer</a> on the Mac where you open Outlook.</li>
         <li><a href="./manifest.xml" download>Download manifest.xml</a>. Sign in to a test mailbox and <a href="https://outlook.live.com/mail/inclientstore" target="_blank" rel="noopener">open the Outlook.com add-ins dialog</a>.</li>
         <li>Select <strong>My add-ins → Custom Addins → Add a custom add-in → Add from File</strong> and choose <code>manifest.xml</code>. Look for <strong>Local Send Check</strong> in the installed list. <a href="https://learn.microsoft.com/en-us/office/dev/add-ins/outlook/sideload-outlook-add-ins-for-testing#sideload-manually">Microsoft’s install guide</a></li>
-        <li><a href="#chrome-prompt">Allow loopback access for Outlook.com</a> in Chrome. In Outlook, select <strong>New mail</strong> and address a test draft to your own test address. Put <code>[BLOCK-SEND]</code> in the body and select <strong>Send</strong>.</li>
-        <li>The Smart Alerts dialog reports that OutlookServer returned <code>HTTP 200</code> and blocked the draft. Select <strong>Don't Send</strong> to return to the draft.</li>
+        <li><a href="#chrome-prompt">Allow loopback access for Outlook.com</a> if your browser requires it.</li>
+        <li>In Outlook.com, select <strong>New mail</strong> and address the draft to your own test address.</li>
+        <li>To block the draft, include <code>[BLOCK-SEND]</code> in the message body and select <strong>Send</strong>. Outlook shows the Smart Alerts dialog. Choose <strong>Don't Send</strong> to return to the draft.</li>
+        <li>To let the draft go through, omit or remove <code>[BLOCK-SEND]</code> and select <strong>Send</strong>.</li>
       </ol>
+      <p>For both outcomes, the add-in puts a note like this at the top of the draft.</p>
+      <p class="processing-note"><strong>Processed by Outlook Send Check</strong><br>
+        <code>https://i0532386223.me/demos/abc-localhost/outlook/events</code><br>
+        First processed at (UTC): 2026-11-29T18:30:00.000Z<br>
+        Browser user agent: Mozilla/5.0 … Safari/605.1.15</p>
+      <p>HTML mail shows the note in dark red. Plain-text mail shows the same information as text. OutlookServer sees <code>127.0.0.1</code> as the peer address for the local request.</p>
     </section>
 
     <section class="card" aria-labelledby="exchange-title">
@@ -45,13 +57,17 @@ marker=present</code></pre>
       <p>The add-in passes this decision to Outlook with <code>event.completed()</code>. For <code>marker=absent</code>, the server returns <code>{"allow":true}</code> and Outlook can continue sending.</p>
     </section>
 
+    <figure class="request-flow">
+      <img src="./request-flow.png" width="1152" height="344" alt="Cloudflare Pages hosts the add-in. Outlook runs OnMessageSend in the browser, and the local C++ server returns the send decision.">
+    </figure>
+
     <section aria-label="How it works">
       <details>
         <summary>Why the request works</summary>
         <ol class="steps">
-          <li><strong>Start the send check.</strong> Outlook runs the hosted event page when you select Send. Office.js reads the draft. <a href="https://learn.microsoft.com/en-us/office/dev/add-ins/outlook/onmessagesend-onappointmentsend-events">Microsoft Smart Alerts</a></li>
+          <li><strong>Start the send check.</strong> Outlook runs the hosted event page when you select Send. Office.js reads the draft and adds the note before the HTTPS request. <a href="https://learn.microsoft.com/en-us/office/dev/add-ins/outlook/onmessagesend-onappointmentsend-events">Microsoft Smart Alerts</a></li>
           <li><strong>Connect to this Mac.</strong> macOS Tahoe 26.0 and later resolves <code>*.localhost</code> to loopback without a hosts entry. The server listens at <code>127.0.0.1:81</code>. TLS checks the certificate for <code>outlook-test.localhost</code>.</li>
-          <li><strong>Apply the decision.</strong> Outlook delegates loopback access to the event frame, Chrome checks permission and <a href="#cors">CORS</a> lets the handler read the response. If the check fails while the handler runs, it asks Outlook to stop the send.</li>
+          <li><strong>Apply the decision.</strong> Outlook delegates loopback access to the event frame, the browser checks any required permission and <a href="#cors">CORS</a> lets the handler read the response. If the check fails while the handler runs, it asks Outlook to stop the send.</li>
         </ol>
         <p>The manifest uses <code>SoftBlock</code>. If Outlook cannot load the add-in, Outlook can let a message go through. Use a test mailbox and test data. <a href="https://learn.microsoft.com/en-us/office/dev/add-ins/outlook/onmessagesend-onappointmentsend-events#available-send-mode-options">Send modes</a></p>
         <pre><code>dscacheutil -q host -a name outlook-test.localhost</code></pre>
@@ -59,7 +75,7 @@ marker=present</code></pre>
       </details>
       <details>
         <summary>CORS and the hosted origin</summary>
-        <p id="cors">The Outlook event page and the local server have different origins. Chrome sends the event page’s origin. OutlookServer grants that origin access to the response.</p>
+        <p id="cors">The Outlook event page and the local server have different origins. The browser sends the event page’s origin. OutlookServer grants that origin access to the response.</p>
         <pre class="wire"><code>Request header
 Origin: https://i0532386223.me
 
@@ -70,7 +86,7 @@ Access-Control-Allow-Origin: https://i0532386223.me</code></pre>
       <details>
         <summary>Remote hosting</summary>
         <p id="hosting">Cloudflare Pages serves this page through its Asset Server Worker. Cloudflare publishes the shared Pages file handler in TypeScript. The Workers runtime, <code>workerd</code>, is written in C++. Pages maps URLs to deployed files and serves them through its CDN cache. <a href="https://blog.cloudflare.com/how-we-decreased-pages-latency/#how-could-this-be">Pages architecture</a> · <a href="https://github.com/cloudflare/workers-sdk/blob/main/packages/pages-shared/asset-server/handler.ts">TypeScript source</a> · <a href="https://github.com/cloudflare/workerd">workerd source</a></p>
-        <p>Nginx, a JavaScript server such as Node.js, or a PHP host can serve the same files over HTTPS. Chrome runs the add-in code on the Mac. If you change the hosted origin, update the manifest URLs and the allowed origin in OutlookServer. Configure the site to allow Outlook to embed the event page and permit the connection to the local endpoint. <a href="https://developers.cloudflare.com/pages/configuration/serving-pages/">How Pages serves files</a></p>
+        <p>Nginx, a JavaScript server such as Node.js, or a PHP host can serve the same files over HTTPS. The browser runs the add-in code on the Mac. If you change the hosted origin, update the manifest URLs and the allowed origin in OutlookServer. Configure the site to allow Outlook to embed the event page and permit the connection to the local endpoint. <a href="https://developers.cloudflare.com/pages/configuration/serving-pages/">How Pages serves files</a></p>
       </details>
       <details>
         <summary>Skip the Chrome loopback prompt</summary>
@@ -92,17 +108,17 @@ Access-Control-Allow-Origin: https://i0532386223.me</code></pre>
       </details>
       <details id="script-source" data-source="./events.js">
         <summary>Show the OnMessageSend JavaScript</summary>
-        <pre class="source-code" tabindex="0" aria-label="Outlook add-in JavaScript"><code>Loading source…</code></pre>
+        <pre class="source-code" tabindex="0" aria-label="Outlook add-in JavaScript"><code class="language-javascript">Loading source…</code></pre>
       </details>
       <details id="page-source" data-source="./">
         <summary>Show the hosted HTML</summary>
-        <p><a href="./manifest.xml" download>Manifest</a> · <a href="./events.js" target="_blank" rel="noopener">Outlook event JavaScript</a> · <a href="./notebook.js?v=3" target="_blank" rel="noopener">Source viewer JavaScript</a> · <a href="./demo.css?v=5" target="_blank" rel="noopener">CSS</a></p>
-        <pre class="source-code" tabindex="0" aria-label="Hosted HTML source"><code>Loading source…</code></pre>
+        <p><a href="./manifest.xml" download>Manifest</a> · <a href="./events.js" target="_blank" rel="noopener">Outlook event JavaScript</a> · <a href="./notebook.js?v=4" target="_blank" rel="noopener">Source viewer JavaScript</a> · <a href="./demo.css?v=6" target="_blank" rel="noopener">CSS</a></p>
+        <pre class="source-code" tabindex="0" aria-label="Hosted HTML source"><code class="language-xml">Loading source…</code></pre>
       </details>
-      <details id="server-source" data-source="./server.cpp">
-        <summary>Show the C++ server</summary>
-        <p>The server opens port 81 on IPv4 loopback as root, then switches to the <code>nobody</code> account. It accepts <code>POST /check</code> with the marker state.</p>
-        <pre class="source-code" tabindex="0" aria-label="C++ server source"><code>Loading source…</code></pre>
+      <details id="server-source" data-source="./OutlookLocalhostServer.cpp">
+        <summary>Show the localhost C++ server</summary>
+        <p>This copy shows the source of the server you run on the Mac. The server opens port 81 on IPv4 loopback as root, then switches to the <code>nobody</code> account. It accepts <code>POST /check</code> with the marker state.</p>
+        <pre class="source-code" tabindex="0" aria-label="C++ server source"><code class="language-cpp">Loading source…</code></pre>
       </details>
       <details>
         <summary>Build and start OutlookServer</summary>

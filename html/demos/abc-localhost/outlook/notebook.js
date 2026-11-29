@@ -7,6 +7,7 @@ for (const panel of document.querySelectorAll("details[data-source]")) {
       const response = await fetch(panel.dataset.source, { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       code.textContent = await response.text();
+      globalThis.hljs?.highlightElement(code);
       panel.dataset.loaded = "yes";
     } catch (error) {
       code.textContent = `Could not load the source. ${error.message}`;

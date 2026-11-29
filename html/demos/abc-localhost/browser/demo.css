@@ -94,3 +94,10 @@ pre {
   .addresses dd + dt { margin-top: 0.4rem; }
   details pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
+
+header { overflow-wrap: anywhere; }
+main p code { overflow-wrap: anywhere; }
+.request-flow { margin: 0 0 1.1rem; }
+.request-flow img { display: block; width: 100%; height: auto; border-radius: 0.65rem; }
+.source-code:has(> .hljs) { background: #0d1117; color: #c9d1d9; }
+.source-code > code.hljs { padding: 0; background: transparent; overflow: visible; }
