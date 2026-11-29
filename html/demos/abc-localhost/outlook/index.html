@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css" integrity="sha384-wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH" crossorigin="anonymous">
   <link rel="stylesheet" href="./demo.css?v=7">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
-  <script src="./sources.js?v=2" defer></script>
+  <script src="./sources.js?v=3" defer></script>
   <script src="./notebook.js?v=5" defer></script>
 </head>
 <body>
@@ -128,21 +128,32 @@ Access-Control-Allow-Origin: https://i0532386223.me</code></pre>
       </details>
       <details>
         <summary>Build and start OutlookServer</summary>
-        <p id="local-server">Use macOS Tahoe 26.0 or later with Xcode and Homebrew. Run these commands from <code>Demo</code>. Approve the macOS trust prompt from <code>mkcert -install</code>.</p>
-        <pre class="wire"><code>brew install mkcert openssl@3
-mkdir -m 700 -p .local
-curl -fL https://raw.githubusercontent.com/yhirose/cpp-httplib/v0.68.0/httplib.h -o .local/httplib.h
-mkcert -install
-mkcert -cert-file .local/outlook-test.localhost.pem \
-       -key-file .local/outlook-test.localhost-key.pem \
-       outlook-test.localhost
-xcodebuild -project "02-Outlook/Local Web Server/OutlookServer.xcodeproj" \
+        <p id="local-server">Use macOS Tahoe 26.0 or later with Xcode, Homebrew and a local copy of the project. Run the commands in Terminal from any directory.</p>
+        <p>Install the tools and trust the local root certificate once. If you already set up the browser demo, use the same trusted root. <a href="https://github.com/FiloSottile/mkcert#installation">mkcert installation guide</a></p>
+        <pre class="wire"><code>brew install mkcert openssl@3 &amp;&amp; \
+mkcert -install</code></pre>
+        <p>Approve the macOS trust prompt, then generate the Outlook server certificate and key.</p>
+        <pre class="wire"><code>outlook_cert_dir="$HOME/.local/outlook-https-demo"
+mkdir -m 700 -p "$outlook_cert_dir" &amp;&amp; \
+mkcert -cert-file "$outlook_cert_dir/outlook-test.localhost.pem" \
+  -key-file "$outlook_cert_dir/outlook-test.localhost-key.pem" \
+  outlook-test.localhost</code></pre>
+        <p>Set <code>demo_root</code> to the full path to your <code>Demo</code> folder. Both demos use <code>Demo/httplib.h</code>. <a href="https://github.com/yhirose/cpp-httplib/tree/v0.68.0">cpp-httplib v0.68.0 on GitHub</a></p>
+        <p>The build goes in <code>Demo/Build/OutlookServer</code>. The server needs <code>sudo</code> to open port 81. Wait for <code>Ready for POST https://outlook-test.localhost:81/check</code> and leave Terminal running.</p>
+        <pre class="wire"><code>demo_root="$HOME/Documents/ChatGPT/Outlook Plugin/Demo"
+outlook_cert_dir="$HOME/.local/outlook-https-demo"
+outlook_build_dir="$demo_root/Build/OutlookServer"
+xcodebuild -project "$demo_root/02-Outlook/Local Web Server/OutlookServer.xcodeproj" \
   -scheme OutlookServer -configuration Debug \
   -destination "platform=macOS,arch=$(uname -m)" \
-  -derivedDataPath "$PWD/.local/outlook" -quiet build \
-  CODE_SIGN_IDENTITY=- CONFIGURATION_BUILD_DIR="$PWD/.local/bin" &amp;&amp; \
-sudo .local/bin/OutlookServer .local/outlook-test.localhost.pem .local/outlook-test.localhost-key.pem</code></pre>
-        <p><a href="https://github.com/FiloSottile/mkcert#installation">mkcert documentation</a></p>
+  -derivedDataPath "$outlook_build_dir/DerivedData" -quiet build \
+  HEADER_SEARCH_PATHS="\"$demo_root\"" \
+  SYMROOT="$outlook_build_dir/Products" \
+  OBJROOT="$outlook_build_dir/Intermediates.noindex" \
+  CODE_SIGN_IDENTITY=- CONFIGURATION_BUILD_DIR="$outlook_build_dir/bin" &amp;&amp; \
+sudo "$outlook_build_dir/bin/OutlookServer" \
+  "$outlook_cert_dir/outlook-test.localhost.pem" \
+  "$outlook_cert_dir/outlook-test.localhost-key.pem"</code></pre>
       </details>
     </section>
   </main>

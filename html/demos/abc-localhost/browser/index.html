@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./demo.css?v=8">
   <script src="./send.js?v=4" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
-  <script src="./sources.js?v=3" defer></script>
+  <script src="./sources.js?v=4" defer></script>
   <script src="./notebook.js?v=5" defer></script>
 </head>
 <body>
@@ -21,7 +21,7 @@
 
     <section class="setup" aria-labelledby="setup-title">
       <h2 id="setup-title">Set up the local HTTPS server</h2>
-      <p>Use macOS Tahoe 26.0 or later with Xcode, Homebrew and a local copy of the project. Run the commands in Terminal from any directory on the Mac where you open this page. The setup files go in <code>~/.local/browser-https-demo</code>.</p>
+      <p>Use macOS Tahoe 26.0 or later with Xcode, Homebrew and a local copy of the project. Run the commands in Terminal from any directory on the Mac where you open this page.</p>
       <ol class="steps">
         <li>
           <strong>Install mkcert.</strong> This tool creates local certificates. Install OpenSSL for the C++ server at the same time. <a href="https://github.com/FiloSottile/mkcert#installation">mkcert installation guide</a>
@@ -33,29 +33,29 @@
         </li>
         <li>
           <strong>Generate the server certificate and private key.</strong> mkcert uses the local root to sign the certificate for <code>browser-test.localhost</code>.
-          <pre><code>browser_demo_dir="$HOME/.local/browser-https-demo"
-mkdir -m 700 -p "$browser_demo_dir" &amp;&amp; \
-mkcert -cert-file "$browser_demo_dir/browser-test.localhost.pem" \
-  -key-file "$browser_demo_dir/browser-test.localhost-key.pem" \
+          <pre><code>browser_cert_dir="$HOME/.local/browser-https-demo"
+mkdir -m 700 -p "$browser_cert_dir" &amp;&amp; \
+mkcert -cert-file "$browser_cert_dir/browser-test.localhost.pem" \
+  -key-file "$browser_cert_dir/browser-test.localhost-key.pem" \
   browser-test.localhost</code></pre>
         </li>
         <li>
-          <strong>Build and start BrowserServer.</strong> Set <code>browser_demo_project</code> to the full path to <code>BrowserServer.xcodeproj</code> on your Mac. The server needs <code>sudo</code> to open port 80. Wait for <code>Ready at https://browser-test.localhost:80/reply</code> and leave Terminal running.
-          <pre><code>browser_demo_dir="$HOME/.local/browser-https-demo"
-browser_demo_project="$HOME/Documents/ChatGPT/Outlook Plugin/Demo/01-Browser/Local Web Server/BrowserServer.xcodeproj"
-curl -fL https://raw.githubusercontent.com/yhirose/cpp-httplib/v0.68.0/httplib.h \
-  -o "$browser_demo_dir/httplib.h" &amp;&amp; \
-xcodebuild -project "$browser_demo_project" \
+          <strong>Build and start BrowserServer.</strong> Set <code>demo_root</code> to the full path to your <code>Demo</code> folder. Both demos use <code>Demo/httplib.h</code>. <a href="https://github.com/yhirose/cpp-httplib/tree/v0.68.0">cpp-httplib v0.68.0 on GitHub</a>
+          <p>The build goes in <code>Demo/Build/BrowserServer</code>. The server needs <code>sudo</code> to open port 80. Wait for <code>Ready at https://browser-test.localhost:80/reply</code> and leave Terminal running.</p>
+          <pre><code>demo_root="$HOME/Documents/ChatGPT/Outlook Plugin/Demo"
+browser_cert_dir="$HOME/.local/browser-https-demo"
+browser_build_dir="$demo_root/Build/BrowserServer"
+xcodebuild -project "$demo_root/01-Browser/Local Web Server/BrowserServer.xcodeproj" \
   -scheme BrowserServer -configuration Debug \
   -destination "platform=macOS,arch=$(uname -m)" \
-  -derivedDataPath "$browser_demo_dir/DerivedData" -quiet build \
-  HEADER_SEARCH_PATHS="\"$browser_demo_dir\"" \
-  SYMROOT="$browser_demo_dir/build/Products" \
-  OBJROOT="$browser_demo_dir/build/Intermediates.noindex" \
-  CODE_SIGN_IDENTITY=- CONFIGURATION_BUILD_DIR="$browser_demo_dir/bin" &amp;&amp; \
-sudo "$browser_demo_dir/bin/BrowserServer" \
-  "$browser_demo_dir/browser-test.localhost.pem" \
-  "$browser_demo_dir/browser-test.localhost-key.pem"</code></pre>
+  -derivedDataPath "$browser_build_dir/DerivedData" -quiet build \
+  HEADER_SEARCH_PATHS="\"$demo_root\"" \
+  SYMROOT="$browser_build_dir/Products" \
+  OBJROOT="$browser_build_dir/Intermediates.noindex" \
+  CODE_SIGN_IDENTITY=- CONFIGURATION_BUILD_DIR="$browser_build_dir/bin" &amp;&amp; \
+sudo "$browser_build_dir/bin/BrowserServer" \
+  "$browser_cert_dir/browser-test.localhost.pem" \
+  "$browser_cert_dir/browser-test.localhost-key.pem"</code></pre>
         </li>
         <li>
           <strong>Send the test request.</strong> Click <strong>Send request</strong> below. If Chrome asks for loopback access, select <strong>Allow</strong>. The expected result is <code>HTTP 200</code> and <code>Hello from the Browser HTTPS server.</code>
