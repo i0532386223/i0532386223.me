@@ -4,7 +4,9 @@
     "/outlook-lab",
     "/outlook-lab/*",
     "/browser-lab",
-    "/browser-lab/*"
+    "/browser-lab/*",
+    "/demos/abc-localhost/browser/guide.pdf",
+    "/demos/abc-localhost/outlook/guide.pdf"
   ],
   "exclude": []
 }

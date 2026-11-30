@@ -12,9 +12,16 @@ function missing() {
   return new Response(null, { status: 404, headers });
 }
 
+const removedDemoGuides = new Set([
+  "/demos/abc-localhost/browser/guide.pdf",
+  "/demos/abc-localhost/outlook/guide.pdf"
+]);
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Return 404 without consulting the static asset cache for these removed files.
+    if (removedDemoGuides.has(url.pathname)) return missing();
     const [, prefix, ...parts] = url.pathname.split("/");
     const lab = prefix === site.browser.prefix ? site.browser : site;
     if (prefix !== lab.prefix) return env.ASSETS.fetch(request);
