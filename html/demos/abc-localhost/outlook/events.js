@@ -2,8 +2,23 @@
 
 const marker = "[BLOCK-SEND]";
 const endpoint = "https://outlook-test.localhost:81/check";
+const requestTimeoutMs = 12_000;
 const logPrefix = "[me.i0532386223.LocalSendCheck]";
 const stampTitle = "Processed by Outlook Send Check";
+
+function createCheckBody(markerState) {
+  return new URLSearchParams({ marker: markerState });
+}
+
+function sendCheckRequest(body, signal) {
+  return fetch(endpoint, {
+    method: "POST",
+    body,
+    credentials: "omit", // Skip cookies and stored HTTP authentication credentials.
+    redirect: "error", // Keep the request on the configured local endpoint.
+    signal
+  });
+}
 
 function readOfficeResult(operation, failureMessage) {
   return new Promise((resolve, reject) => {
@@ -46,15 +61,9 @@ async function getDecision(signal) {
   if (typeof draft !== "string") throw new Error("Outlook returned no draft text.");
   signal.throwIfAborted();
   // The request contains only the marker state. URLSearchParams creates a form body.
-  const body = new URLSearchParams({ marker: draft.toUpperCase().includes(marker) ? "present" : "absent" });
+  const body = createCheckBody(draft.toUpperCase().includes(marker) ? "present" : "absent");
   console.info(logPrefix, "Send the marker state to OutlookServer.");
-  const response = await fetch(endpoint, {
-    method: "POST",
-    body,
-    credentials: "omit", // Skip cookies and stored HTTP authentication credentials.
-    redirect: "error", // Keep the request on the configured local endpoint.
-    signal
-  });
+  const response = await sendCheckRequest(body, signal);
 
   console.info(logPrefix, "Received HTTP status", response.status);
   if (response.status !== 200) throw new Error("OutlookServer returned HTTP " + response.status + ".");
@@ -83,7 +92,7 @@ async function checkMessageOnSend(event) {
       timer = setTimeout(() => {
         reject(new Error("The local check timed out."));
         controller.abort();
-      }, 12_000);
+      }, requestTimeoutMs);
     });
     const allow = await Promise.race([getDecision(controller.signal), deadline]);
     decision = allow
@@ -106,5 +115,7 @@ async function checkMessageOnSend(event) {
 }
 
 // Register the handler when Outlook loads this script.
-Office.onReady();
-Office.actions.associate("checkMessageOnSend", checkMessageOnSend);
+if (typeof Office !== "undefined") {
+  Office.onReady();
+  Office.actions.associate("checkMessageOnSend", checkMessageOnSend);
+}

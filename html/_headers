@@ -12,16 +12,16 @@
   X-Robots-Tag: noindex, nofollow
   Content-Security-Policy: default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' https://cdnjs.cloudflare.com; img-src 'self'; connect-src 'self' https://browser-test.localhost:80; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
-# The public guide can read its own sources. Outlook embeds only the event page.
+# The public test form and the Outlook event page send the same local request.
 /demos/abc-localhost/outlook/*
   Cache-Control: public, max-age=0, must-revalidate, no-transform
   X-Robots-Tag: noindex, nofollow
 
 /demos/abc-localhost/outlook/
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' https://cdnjs.cloudflare.com; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://outlook-test.localhost:81; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
 /demos/abc-localhost/outlook/index.html
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' https://cdnjs.cloudflare.com; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://outlook-test.localhost:81; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
 /demos/abc-localhost/outlook/events*
   ! X-Frame-Options

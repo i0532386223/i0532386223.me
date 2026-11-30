@@ -3,155 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>From i0532386223.me to localhost</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css" integrity="sha384-wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH" crossorigin="anonymous">
-  <link rel="stylesheet" href="./demo.css?v=8">
-  <script src="./send.js?v=4" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
-  <script src="./sources.js?v=8" defer></script>
-  <script src="./notebook.js?v=5" defer></script>
+  <title>From i0532386223.me to browser-test.localhost</title>
+  <link rel="stylesheet" href="./demo.css?v=13">
+  <script src="./send.js?v=5" defer></script>
 </head>
 <body>
   <main>
-    <header>
-      <h1>From i0532386223.me to localhost</h1>
-      <p>This hosted page lets your browser send an HTTPS request to a C++ server on this Mac.</p>
-      <p><strong>Hosting</strong> · Cloudflare Pages serves the HTML and JavaScript through its Asset Server Worker. The shared file handler is written in TypeScript and runs on the C++ Workers runtime. <a href="#hosting">Hosting details</a></p>
-    </header>
-
-    <section class="setup" aria-labelledby="setup-title">
-      <h2 id="setup-title">Set up the local HTTPS server</h2>
-      <p>Use macOS Tahoe 26.0 or later with Xcode, Homebrew and a local copy of the project. Run the commands in Terminal from any directory on the Mac where you open this page.</p>
-      <ol class="steps">
-        <li>
-          <strong>Install mkcert.</strong> This tool creates local certificates. Install OpenSSL for the C++ server at the same time. <a href="https://github.com/FiloSottile/mkcert#installation">mkcert installation guide</a>
-          <pre><code>brew install mkcert openssl@3</code></pre>
-        </li>
-        <li>
-          <strong>Install and trust the local root certificate.</strong> Run this once on the Mac and approve the macOS trust prompt.
-          <pre><code>mkcert -install</code></pre>
-        </li>
-        <li>
-          <strong>Generate the server certificate and private key.</strong> mkcert uses the local root to sign the certificate for <code>browser-test.localhost</code>.
-          <pre><code>browser_cert_dir="$HOME/.local/browser-https-demo"
-mkdir -m 700 -p "$browser_cert_dir" &amp;&amp; \
-mkcert -cert-file "$browser_cert_dir/browser-test.localhost.pem" \
-  -key-file "$browser_cert_dir/browser-test.localhost-key.pem" \
-  browser-test.localhost</code></pre>
-        </li>
-        <li>
-          <strong>Build and start BrowserServer.</strong> The commands use <code>~/Downloads/Demo</code>. If you keep the folder elsewhere, set <code>demo_root</code> to its full path. Both demos use <code>Demo/httplib.h</code>. <a href="https://github.com/yhirose/cpp-httplib/tree/v0.68.0">cpp-httplib v0.68.0 on GitHub</a>
-          <p>The build goes in <code>Demo/Build/BrowserServer</code>. The server needs <code>sudo</code> to open port 80. Wait for <code>Ready at https://browser-test.localhost:80/</code> and leave Terminal running.</p>
-          <pre><code>demo_root="$HOME/Downloads/Demo"
-browser_cert_dir="$HOME/.local/browser-https-demo"
-browser_build_dir="$demo_root/Build/BrowserServer"
-xcodebuild -project "$demo_root/01-Browser/Local Web Server/BrowserServer.xcodeproj" \
-  -scheme BrowserServer -configuration Debug \
-  -destination "platform=macOS,arch=$(uname -m)" \
-  -derivedDataPath "$browser_build_dir/DerivedData" -quiet build \
-  HEADER_SEARCH_PATHS="\"$demo_root\"" \
-  SYMROOT="$browser_build_dir/Products" \
-  OBJROOT="$browser_build_dir/Intermediates.noindex" \
-  CODE_SIGN_IDENTITY=- CONFIGURATION_BUILD_DIR="$browser_build_dir/bin" &amp;&amp; \
-sudo "$browser_build_dir/bin/BrowserServer" \
-  "$browser_cert_dir/browser-test.localhost.pem" \
-  "$browser_cert_dir/browser-test.localhost-key.pem"</code></pre>
-          <p>Watch Terminal for the client address, request line and headers, and the response status, headers, body, and time to prepare the response.</p>
-        </li>
-        <li id="server-check">
-          <strong>Check the local server and its certificate.</strong>
-          <p>Open <a href="https://browser-test.localhost:80/" target="_blank" rel="noopener"><code>https://browser-test.localhost:80/</code></a> in a new tab. A page that says <code>hello</code> confirms that the server responds over HTTPS.</p>
-          <p>Open <a href="https://browser-tests.localhost:80/" target="_blank" rel="noopener"><code>https://browser-tests.localhost:80/</code></a> with the extra <code>s</code>. Both names reach the same loopback port. The certificate covers <code>browser-test.localhost</code>, so the browser shows a certificate warning before it can send an HTTP request.</p>
-          <p>In Chrome’s Certificate Viewer, open <strong>Details</strong> and select the bottom entry in <strong>Certificate Hierarchy</strong>. Scroll the <strong>Certificate Fields</strong> list to <strong>Extensions</strong> and select <strong>Certificate Subject Alternative Name</strong> (SAN). The <strong>Field Value</strong> box shows <code>DNS Name: browser-test.localhost</code>.</p>
-        </li>
-        <li>
-          <strong>Send the test request.</strong> Click <strong>Send request</strong> below. If Chrome asks for loopback access, select <strong>Allow</strong>. The expected result is <code>HTTP 200</code> and <code>Hello from the Browser HTTPS server.</code>
-        </li>
-      </ol>
-    </section>
-
-    <section class="request" aria-labelledby="request-title">
-      <h2 id="request-title">Run the request</h2>
+    <h1>From i0532386223.me to <span class="hostname">browser-test.localhost</span></h1>
+    <form id="request" aria-label="Test request">
       <dl class="addresses">
         <dt>Hosted page</dt>
-        <dd><code>https://i0532386223.me/demos/abc-localhost/browser/</code></dd>
-        <dt>Request target</dt>
-        <dd><code>GET https://browser-test.localhost:80/reply</code></dd>
-        <dt>Server listens on</dt>
+        <dd><a href="https://i0532386223.me/demos/abc-localhost/browser/"><code>https://i0532386223.me/<wbr>demos/abc-localhost/<wbr>browser/</code></a></dd>
+        <dt>Test guide</dt>
+        <dd><a href="https://i0532386223.me/demos/abc-localhost/browser/guide.pdf">Browser HTTPS Test Guide (PDF)</a></dd>
+        <dt>Expected remote address</dt>
         <dd><code>127.0.0.1:80</code></dd>
       </dl>
-      <button id="send" type="button" disabled>Send request</button>
-      <pre id="result" class="result" role="status">Waiting for a request.</pre>
-    </section>
-
-    <figure class="request-flow">
-      <img src="./request-flow.png?v=3" width="1152" height="344" alt="Cloudflare Pages serves the files. The browser sends GET to browser-test.localhost:80. The local C++ server listens on 127.0.0.1:80.">
-    </figure>
-
-    <section aria-label="How it works">
-      <details>
-        <summary>Show the JavaScript request</summary>
-        <pre class="source-code"><code id="request-code" class="language-javascript"></code></pre>
-      </details>
-      <details>
-        <summary>Why the request works</summary>
-        <ol class="request-path">
-          <li><strong>Run on the Mac.</strong> The site serves the HTML and JavaScript. Your browser runs <code>fetch()</code> after you click.</li>
-          <li><strong>Connect over HTTPS.</strong> On macOS Tahoe 26.0 and later, <code>*.localhost</code> resolves to loopback without a hosts entry. The server listens at <code>127.0.0.1:80</code>. TLS checks the certificate for <code>browser-test.localhost</code>.</li>
-          <li><strong>Read the reply.</strong> Your browser can require permission to reach loopback. <a href="#cors">CORS</a> lets this page read the local response.</li>
-        </ol>
-        <pre><code>dscacheutil -q host -a name browser-test.localhost</code></pre>
-        <p><a href="https://github.com/apple-oss-distributions/mDNSResponder/blob/d4658af3f5f291311c6aee4210aa6d39bda82bbe/mDNSCore/mDNS.c#L12926-L12930">Apple’s resolver code</a> · <a href="https://github.com/WebKit/WebKit/commit/aa297f89b9a6">WebKit’s macOS version note</a> · <a href="https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access">Chrome local access</a></p>
-      </details>
-      <details>
-        <summary>CORS and the hosted origin</summary>
-        <p id="cors">This page and the local server have different origins. Your browser sends this page’s origin. BrowserServer grants that origin access to the response.</p>
-        <pre class="result"><code>Request header
-Origin: https://i0532386223.me
-
-Response header
-Access-Control-Allow-Origin: https://i0532386223.me</code></pre>
-        <p>CORS controls whether JavaScript can read the response. Browser permission and TLS certificate trust are separate checks. <a href="https://fetch.spec.whatwg.org/#cors-protocol">Fetch standard</a> · <a href="https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access">Chrome local access</a></p>
-      </details>
-      <details>
-        <summary>Remote hosting</summary>
-        <p id="hosting">Cloudflare Pages serves this page through its Asset Server Worker. Cloudflare publishes the shared Pages file handler in TypeScript. The Workers runtime, <code>workerd</code>, is written in C++. Pages maps URLs to deployed files and serves them through its CDN cache. <a href="https://blog.cloudflare.com/how-we-decreased-pages-latency/#how-could-this-be">Pages architecture</a> · <a href="https://github.com/cloudflare/workers-sdk/blob/main/packages/pages-shared/asset-server/handler.ts">TypeScript source</a> · <a href="https://github.com/cloudflare/workerd">workerd source</a></p>
-        <p>Nginx, a JavaScript server such as Node.js, or a PHP host can serve the same files over HTTPS. Your browser runs this page’s code on the Mac. If you change the hosted origin, update the allowed origin in BrowserServer and grant loopback access for the new site if your browser requires it. <a href="https://developers.cloudflare.com/pages/configuration/serving-pages/">How Pages serves files</a></p>
-      </details>
-      <details>
-        <summary>Skip the Chrome loopback prompt</summary>
-        <p id="chrome-prompt"><strong>For this Chrome profile.</strong> Select <strong>Allow</strong> when Chrome asks to access apps and services on this device. You can also set loopback access to <strong>Allow</strong> under <strong>Site settings</strong> for this site. Chrome saves the choice for this profile. <a href="https://support.google.com/chrome/answer/114662">Chrome site permissions</a></p>
-        <p><strong>Before the first request.</strong> In Chrome 146 or later, set this policy in the <code>com.google.Chrome</code> preference domain. The value is the site that starts the request. It grants that origin access to loopback services on any port. <a href="https://chromeenterprise.google/policies/loopback-network-allowed-for-urls/">Google policy reference</a></p>
-        <pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
-&lt;plist version="1.0"&gt;
-&lt;dict&gt;
-  &lt;key&gt;LoopbackNetworkAllowedForUrls&lt;/key&gt;
-  &lt;array&gt;
-    &lt;string&gt;https://i0532386223.me:443&lt;/string&gt;
-  &lt;/array&gt;
-&lt;/dict&gt;
-&lt;/plist&gt;</code></pre>
-        <p><strong>Configuration profile.</strong> Deploy a <code>.mobileconfig</code> through MDM, or open a local profile and approve it under <strong>System Settings → General → Device Management</strong>. macOS supports manual installation of the managed preferences payload. <a href="https://support.google.com/chrome/a/answer/9020077">Google’s Mac setup guide</a> · <a href="https://support.apple.com/guide/mac-help/mh35561/mac">Apple’s install guide</a></p>
-        <p><strong>Managed plist.</strong> For debugging, Chromium documents editing the existing file at <code>/Library/Managed Preferences/<wbr>&lt;short-user-name&gt;/<wbr>com.google.Chrome.plist</code>. Merge the key with existing settings. macOS can rewrite this file. <a href="https://chromium.googlesource.com/experimental/website/+/HEAD/site/administrators/mac-quick-start.md">Chromium’s debugging guide</a></p>
-        <p><strong>Google Admin.</strong> For cloud-managed Chrome, add the origin under <strong>Devices → Chrome → Settings → Users &amp; browsers → Loopback network URLs → Allowed URL patterns</strong>. <a href="https://support.google.com/chrome/a/answer/2657289?hl=en">Google Admin settings</a></p>
-        <p>Open <code>chrome://policy</code>, click <strong>Reload policies</strong> and check that the policy shows the correct origin, level <strong>Mandatory</strong> and status <strong>OK</strong>. If Chrome does not accept a manual plist as mandatory, install a profile. TLS certificate trust and CORS are checked separately.</p>
-      </details>
-      <details id="page-source" data-source="index.html" data-language="xml">
-        <summary>Show the hosted HTML and other files</summary>
-        <div class="source-tabs" role="group" aria-label="Hosted source files">
-          <button type="button" data-source="index.html" data-language="xml" aria-pressed="true">HTML</button>
-          <button type="button" data-source="send.js" data-language="javascript" aria-pressed="false">Request JavaScript</button>
-          <button type="button" data-source="notebook.js" data-language="javascript" aria-pressed="false">Page controls JavaScript</button>
-          <button type="button" data-source="demo.css" data-language="css" aria-pressed="false">CSS</button>
-        </div>
-        <pre class="source-code" tabindex="0" aria-label="Hosted source code"><code></code></pre>
-      </details>
-      <details id="server-source" data-source="LocalhostServer.cpp" data-language="cpp">
-        <summary>Show the localhost C++ server</summary>
-        <p>This copy shows the source of the server you run on the Mac. The server opens port 80 on IPv4 loopback as root, then switches to the <code>nobody</code> account before serving HTTPS. <a href="https://github.com/yhirose/cpp-httplib">cpp-httplib on GitHub</a></p>
-        <pre class="source-code" tabindex="0" aria-label="C++ server source"><code class="language-cpp">Loading source…</code></pre>
-      </details>
-    </section>
+      <h2>Request</h2>
+      <pre id="request-preview"><code><span class="request-method">GET </span><span class="request-url">https://browser-test.localhost:80/reply</span></code></pre>
+      <p class="hint">The request has no body.</p>
+      <button id="send" type="submit" disabled>Send request</button>
+    </form>
+    <div class="responses">
+      <section aria-labelledby="expected-heading">
+        <h2 id="expected-heading">Expected response</h2>
+        <pre class="expected" id="expected-response"><code>HTTP 200
+Hello from the Browser HTTPS server.</code></pre>
+      </section>
+      <section aria-labelledby="actual-heading">
+        <h2 id="actual-heading">Actual response</h2>
+        <pre id="result" role="status" aria-atomic="true">Waiting for a request.</pre>
+      </section>
+    </div>
   </main>
 </body>
 </html>
