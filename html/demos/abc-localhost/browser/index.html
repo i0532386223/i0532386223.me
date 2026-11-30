@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./demo.css?v=8">
   <script src="./send.js?v=4" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
-  <script src="./sources.js?v=7" defer></script>
+  <script src="./sources.js?v=8" defer></script>
   <script src="./notebook.js?v=5" defer></script>
 </head>
 <body>
@@ -40,9 +40,9 @@ mkcert -cert-file "$browser_cert_dir/browser-test.localhost.pem" \
   browser-test.localhost</code></pre>
         </li>
         <li>
-          <strong>Build and start BrowserServer.</strong> Set <code>demo_root</code> to the full path to your <code>Demo</code> folder. Both demos use <code>Demo/httplib.h</code>. <a href="https://github.com/yhirose/cpp-httplib/tree/v0.68.0">cpp-httplib v0.68.0 on GitHub</a>
+          <strong>Build and start BrowserServer.</strong> The commands use <code>~/Downloads/Demo</code>. If you keep the folder elsewhere, set <code>demo_root</code> to its full path. Both demos use <code>Demo/httplib.h</code>. <a href="https://github.com/yhirose/cpp-httplib/tree/v0.68.0">cpp-httplib v0.68.0 on GitHub</a>
           <p>The build goes in <code>Demo/Build/BrowserServer</code>. The server needs <code>sudo</code> to open port 80. Wait for <code>Ready at https://browser-test.localhost:80/</code> and leave Terminal running.</p>
-          <pre><code>demo_root="$HOME/Documents/ChatGPT/Outlook Plugin/Demo"
+          <pre><code>demo_root="$HOME/Downloads/Demo"
 browser_cert_dir="$HOME/.local/browser-https-demo"
 browser_build_dir="$demo_root/Build/BrowserServer"
 xcodebuild -project "$demo_root/01-Browser/Local Web Server/BrowserServer.xcodeproj" \
@@ -56,6 +56,7 @@ xcodebuild -project "$demo_root/01-Browser/Local Web Server/BrowserServer.xcodep
 sudo "$browser_build_dir/bin/BrowserServer" \
   "$browser_cert_dir/browser-test.localhost.pem" \
   "$browser_cert_dir/browser-test.localhost-key.pem"</code></pre>
+          <p>Watch Terminal for the client address, request line and headers, and the response status, headers, body, and time to prepare the response.</p>
         </li>
         <li id="server-check">
           <strong>Check the local server and its certificate.</strong>

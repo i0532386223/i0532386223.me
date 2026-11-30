@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css" integrity="sha384-wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH" crossorigin="anonymous">
   <link rel="stylesheet" href="./demo.css?v=7">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
-  <script src="./sources.js?v=4" defer></script>
+  <script src="./sources.js?v=5" defer></script>
   <script src="./notebook.js?v=5" defer></script>
 </head>
 <body>
@@ -141,9 +141,9 @@ mkdir -m 700 -p "$outlook_cert_dir" &amp;&amp; \
 mkcert -cert-file "$outlook_cert_dir/outlook-test.localhost.pem" \
   -key-file "$outlook_cert_dir/outlook-test.localhost-key.pem" \
   outlook-test.localhost</code></pre>
-        <p>Set <code>demo_root</code> to the full path to your <code>Demo</code> folder. Both demos use <code>Demo/httplib.h</code>. <a href="https://github.com/yhirose/cpp-httplib/tree/v0.68.0">cpp-httplib v0.68.0 on GitHub</a></p>
+        <p>The commands use <code>~/Downloads/Demo</code>. If you keep the folder elsewhere, set <code>demo_root</code> to its full path. Both demos use <code>Demo/httplib.h</code>. <a href="https://github.com/yhirose/cpp-httplib/tree/v0.68.0">cpp-httplib v0.68.0 on GitHub</a></p>
         <p>The build goes in <code>Demo/Build/OutlookServer</code>. The server needs <code>sudo</code> to open port 81. Wait for <code>Ready for POST https://outlook-test.localhost:81/check</code> and leave Terminal running.</p>
-        <pre class="wire"><code>demo_root="$HOME/Documents/ChatGPT/Outlook Plugin/Demo"
+        <pre class="wire"><code>demo_root="$HOME/Downloads/Demo"
 outlook_cert_dir="$HOME/.local/outlook-https-demo"
 outlook_build_dir="$demo_root/Build/OutlookServer"
 xcodebuild -project "$demo_root/02-Outlook/Local Web Server/OutlookServer.xcodeproj" \
