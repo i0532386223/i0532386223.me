@@ -32,7 +32,7 @@
       <div class="guide-content">
         <p><strong>Add AppDeck.</strong> Open this page in Safari. Tap Share, then Add to Home Screen. Keep Open as Web App on and tap Add. If the new app asks for your personal link, paste the same link once.</p>
         <p><strong>Install a development build.</strong> Connect your iPhone or iPad to your Mac and open the project in Xcode. Select the app scheme and your device, then choose Product → Run. Enable Developer Mode if Xcode asks.</p>
-        <p><strong>Open an app.</strong> Use its Open button after installation. For apps that need a shortcut, the setup is a one-time step on each device. AppDeck cannot check which apps are installed.</p>
+        <p><strong>Open an app.</strong> Open appears for apps that support a direct link. Install a build that supports the link before you use it.</p>
       </div>
     </details>
 
@@ -74,26 +74,11 @@
         </div>
         <div class="app-actions">
           <a class="action open-link" hidden>Open</a>
-          <button type="button" class="action open-setup" aria-expanded="false" hidden>Open</button>
           <button type="button" class="action secondary-action xcode-button" aria-expanded="false" hidden>Xcode setup</button>
           <a class="action secondary-action store-link" hidden>App Store</a>
         </div>
       </div>
       <p class="app-setup xcode-project" hidden>In Xcode, open <strong></strong> and run the <strong></strong> scheme on your device.</p>
-      <details class="app-setup launch-setup">
-        <summary>Open options</summary>
-        <div class="setup-content">
-          <p class="direct-help" hidden>Open works after you install a build that supports the app link. You can also use the shortcut below.</p>
-          <p>To open this app from AppDeck, create a shortcut with the <strong>Open App</strong> action, select this app, and name the shortcut <strong class="shortcut-name"></strong>.</p>
-          <div class="setup-actions">
-            <button type="button" class="text-link copy-shortcut" hidden>Copy name</button>
-            <a class="text-link create-shortcut" href="shortcuts://create-shortcut">Create shortcut</a>
-            <a class="text-link test-shortcut">Run shortcut</a>
-            <button type="button" class="text-link remember-shortcut">Use this shortcut for Open</button>
-          </div>
-          <p class="setup-status" role="status"></p>
-        </div>
-      </details>
     </li>
   </template>
 </body>

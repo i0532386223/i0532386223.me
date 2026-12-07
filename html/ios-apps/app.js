@@ -18,35 +18,17 @@ function makeApp(app) {
   const row = appTemplate.content.firstElementChild.cloneNode(true);
   const icon = row.querySelector(".app-icon");
   const openLink = row.querySelector(".open-link");
-  const openSetup = row.querySelector(".open-setup");
-  const launchSetup = row.querySelector(".launch-setup");
-  const summary = launchSetup.querySelector("summary");
   const xcodeButton = row.querySelector(".xcode-button");
   const project = row.querySelector(".xcode-project");
-  const choice = row.querySelector(".remember-shortcut");
-  const shortcutName = `AppDeck – ${app.name}`;
-  const shortcutURL = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}`;
-  const storageKey = `appdeck-ios:shortcut:${app.id}`;
 
   icon.src = `data:image/png;base64,${app.icon}`;
   row.querySelector("h3").textContent = app.name;
   row.querySelector(".app-description").textContent = app.description;
-  row.querySelector(".shortcut-name").textContent = shortcutName;
-  row.querySelector(".test-shortcut").href = shortcutURL;
-  openLink.setAttribute("aria-label", `Open ${app.name}`);
-  openSetup.setAttribute("aria-label", `Open ${app.name}`);
-  summary.setAttribute("aria-label", `Open options for ${app.name}`);
-  launchSetup.id = `launch-${app.id}`;
-  openSetup.setAttribute("aria-controls", launchSetup.id);
 
-  function setProjectVisible(visible) {
-    project.hidden = !visible;
-    xcodeButton.setAttribute("aria-expanded", String(visible));
-  }
-
-  function syncLaunchSetup() {
-    openSetup.setAttribute("aria-expanded", String(launchSetup.open));
-    if (launchSetup.open) setProjectVisible(false);
+  if (app.launchURL) {
+    openLink.href = app.launchURL;
+    openLink.setAttribute("aria-label", `Open ${app.name}`);
+    openLink.hidden = false;
   }
 
   if (app.project) {
@@ -58,12 +40,8 @@ function makeApp(app) {
     xcodeButton.setAttribute("aria-label", `Xcode setup for ${app.name}`);
     xcodeButton.hidden = false;
     xcodeButton.addEventListener("click", () => {
-      const showProject = project.hidden;
-      if (showProject) {
-        launchSetup.open = false;
-        syncLaunchSetup();
-      }
-      setProjectVisible(showProject);
+      project.hidden = !project.hidden;
+      xcodeButton.setAttribute("aria-expanded", String(!project.hidden));
     });
   }
 
@@ -73,58 +51,6 @@ function makeApp(app) {
     store.setAttribute("aria-label", `View ${app.name} in the App Store`);
     store.hidden = false;
   }
-
-  const copy = row.querySelector(".copy-shortcut");
-  if (navigator.clipboard?.writeText) {
-    copy.hidden = false;
-    copy.addEventListener("click", async () => {
-      const status = row.querySelector(".setup-status");
-      try {
-        await navigator.clipboard.writeText(shortcutName);
-        status.textContent = "Shortcut name copied.";
-      } catch (error) {
-        console.warn("AppDeck could not copy the shortcut name.", error);
-        status.textContent = "Could not copy the name. Select and copy it from the instructions.";
-      }
-    });
-  }
-
-  row.querySelector(".direct-help").hidden = !app.launchURL;
-
-  let useShortcut = false;
-  try {
-    useShortcut = localStorage.getItem(storageKey) === "true";
-  } catch (error) {
-    console.warn("AppDeck could not read the shortcut preference.", error);
-  }
-
-  function updateOpenAction() {
-    const openURL = useShortcut ? shortcutURL : app.launchURL;
-    openLink.hidden = !openURL;
-    openSetup.hidden = Boolean(openURL);
-    summary.hidden = !openURL;
-    if (openURL) openLink.href = openURL;
-    else openLink.removeAttribute("href");
-
-    choice.textContent = useShortcut ? "Remove shortcut from Open" : "Use this shortcut for Open";
-  }
-
-  openSetup.addEventListener("click", () => {
-    launchSetup.open = !launchSetup.open;
-    syncLaunchSetup();
-  });
-  launchSetup.addEventListener("toggle", syncLaunchSetup);
-  choice.addEventListener("click", () => {
-    useShortcut = !useShortcut;
-    try {
-      if (useShortcut) localStorage.setItem(storageKey, "true");
-      else localStorage.removeItem(storageKey);
-    } catch (error) {
-      console.warn("AppDeck could not save the shortcut preference.", error);
-    }
-    updateOpenAction();
-  });
-  updateOpenAction();
 
   return { row, searchText: [app.name, app.description, app.project, app.scheme, app.aliases].join(" ").toLowerCase() };
 }

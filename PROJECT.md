@@ -22,7 +22,7 @@ The iOS catalog is an unlisted standalone web app. The portfolio and project dir
 
 To add AppDeck to the Home Screen, open the personal link in Safari, select Add to Home Screen from the Share menu, and keep Open as Web App on. If the installed copy asks for the personal link, paste it once. AppDeck saves access on the device. Open it once while online to cache the web app and encrypted catalog.
 
-Each entry has an Open button. Development entries also have an Xcode setup button with the project name and run scheme. Published apps have a separate App Store link. Open uses a registered app link or an Apple Shortcut with the Open App action. If the entry needs a shortcut, the Open button shows the setup steps until the user chooses to use that shortcut. The manifest and offline cache apply only to this section.
+An entry with a direct launch URL has an Open button. The installed iOS or iPadOS build must register the custom URL scheme or support the universal link. Set the entry's launchURL only when the target build supports it. Development entries have an Xcode setup button with the project name and run scheme. Published apps have a separate App Store link. The manifest and offline cache apply only to this section.
 
 Update catalog records in the separate catalog workspace. Increment the cache version in `sw.js` when publishing changes to the web app shell.
 
