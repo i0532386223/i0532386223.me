@@ -17,10 +17,12 @@ const payloadCache = "appdeck-private-payload-v1";
 function makeApp(app) {
   const row = appTemplate.content.firstElementChild.cloneNode(true);
   const icon = row.querySelector(".app-icon");
-  const primaryLink = row.querySelector(".primary-link");
-  const setupButton = row.querySelector(".setup-button");
-  const setup = row.querySelector(".app-setup");
-  const summary = setup.querySelector("summary");
+  const openLink = row.querySelector(".open-link");
+  const openSetup = row.querySelector(".open-setup");
+  const launchSetup = row.querySelector(".launch-setup");
+  const summary = launchSetup.querySelector("summary");
+  const xcodeButton = row.querySelector(".xcode-button");
+  const project = row.querySelector(".xcode-project");
   const choice = row.querySelector(".remember-shortcut");
   const shortcutName = `AppDeck – ${app.name}`;
   const shortcutURL = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}`;
@@ -31,22 +33,36 @@ function makeApp(app) {
   row.querySelector(".app-description").textContent = app.description;
   row.querySelector(".shortcut-name").textContent = shortcutName;
   row.querySelector(".test-shortcut").href = shortcutURL;
-  summary.setAttribute("aria-label", `Setup for ${app.name}`);
-  setupButton.setAttribute("aria-label", `Xcode setup for ${app.name}`);
-  setup.id = `setup-${app.id}`;
-  setupButton.setAttribute("aria-controls", setup.id);
+  openLink.setAttribute("aria-label", `Open ${app.name}`);
+  openSetup.setAttribute("aria-label", `Open ${app.name}`);
+  summary.setAttribute("aria-label", `Open options for ${app.name}`);
+  launchSetup.id = `launch-${app.id}`;
+  openSetup.setAttribute("aria-controls", launchSetup.id);
+
+  function setProjectVisible(visible) {
+    project.hidden = !visible;
+    xcodeButton.setAttribute("aria-expanded", String(visible));
+  }
 
   if (app.project) {
-    const project = row.querySelector(".xcode-project");
     const [projectName, scheme] = project.querySelectorAll("strong");
     projectName.textContent = app.project;
     scheme.textContent = app.scheme;
-    project.hidden = false;
+    project.id = `xcode-${app.id}`;
+    xcodeButton.setAttribute("aria-controls", project.id);
+    xcodeButton.setAttribute("aria-label", `Xcode setup for ${app.name}`);
+    xcodeButton.hidden = false;
+    xcodeButton.addEventListener("click", () => {
+      const showProject = project.hidden;
+      if (showProject) launchSetup.open = false;
+      setProjectVisible(showProject);
+    });
   }
 
   if (app.storeURL) {
     const store = row.querySelector(".store-link");
-    store.querySelector("a").href = app.storeURL;
+    store.href = app.storeURL;
+    store.setAttribute("aria-label", `View ${app.name} in the App Store`);
     store.hidden = false;
   }
 
@@ -74,30 +90,23 @@ function makeApp(app) {
     console.warn("AppDeck could not read the shortcut preference.", error);
   }
 
-  function updateAction() {
+  function updateOpenAction() {
     const openURL = useShortcut ? shortcutURL : app.launchURL;
-    const href = openURL || app.storeURL;
-    const label = openURL ? "Open" : "App Store";
-    primaryLink.hidden = !href;
-    setupButton.hidden = Boolean(href);
-    summary.hidden = !href;
-    row.classList.toggle("inline-setup", !href);
-    setupButton.setAttribute("aria-expanded", String(setup.open));
-
-    if (href) {
-      primaryLink.href = href;
-      primaryLink.textContent = label;
-      primaryLink.setAttribute("aria-label", openURL ? `Open ${app.name}` : `View ${app.name} in the App Store`);
-    }
+    openLink.hidden = !openURL;
+    openSetup.hidden = Boolean(openURL);
+    summary.hidden = !openURL;
+    if (openURL) openLink.href = openURL;
+    else openLink.removeAttribute("href");
 
     choice.textContent = useShortcut ? "Remove shortcut from Open" : "Use this shortcut for Open";
   }
 
-  setupButton.addEventListener("click", () => {
-    setup.open = !setup.open;
+  openSetup.addEventListener("click", () => {
+    launchSetup.open = !launchSetup.open;
   });
-  setup.addEventListener("toggle", () => {
-    setupButton.setAttribute("aria-expanded", String(setup.open));
+  launchSetup.addEventListener("toggle", () => {
+    openSetup.setAttribute("aria-expanded", String(launchSetup.open));
+    if (launchSetup.open) setProjectVisible(false);
   });
   choice.addEventListener("click", () => {
     useShortcut = !useShortcut;
@@ -107,9 +116,9 @@ function makeApp(app) {
     } catch (error) {
       console.warn("AppDeck could not save the shortcut preference.", error);
     }
-    updateAction();
+    updateOpenAction();
   });
-  updateAction();
+  updateOpenAction();
 
   return { row, searchText: [app.name, app.description, app.project, app.scheme, app.aliases].join(" ").toLowerCase() };
 }

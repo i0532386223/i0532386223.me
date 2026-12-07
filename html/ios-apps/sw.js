@@ -2,7 +2,7 @@
 
 // Change the cache version when the page, catalog, or artwork changes.
 const cachePrefix = "appdeck-ios-";
-const cacheName = `${cachePrefix}v3`;
+const cacheName = `${cachePrefix}v4`;
 const files = [
   "./", "./site.css", "./app.js", "./manifest.webmanifest",
   "./icons/appdeck-180.png", "./icons/appdeck-192.png", "./icons/appdeck-512.png"

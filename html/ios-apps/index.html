@@ -72,15 +72,18 @@
           <h3></h3>
           <p class="app-description"></p>
         </div>
-        <a class="action primary-link" hidden></a>
-        <button type="button" class="action setup-button" hidden>Xcode setup</button>
+        <div class="app-actions">
+          <a class="action open-link" hidden>Open</a>
+          <button type="button" class="action open-setup" aria-expanded="false" hidden>Open</button>
+          <button type="button" class="action secondary-action xcode-button" aria-expanded="false" hidden>Xcode setup</button>
+          <a class="action secondary-action store-link" hidden>App Store</a>
+        </div>
       </div>
-      <details class="app-setup">
-        <summary>Setup</summary>
+      <p class="app-setup xcode-project" hidden>In Xcode, open <strong></strong> and run the <strong></strong> scheme on your device.</p>
+      <details class="app-setup launch-setup">
+        <summary>Open options</summary>
         <div class="setup-content">
-          <p class="xcode-project" hidden>In Xcode, open <strong></strong> and run the <strong></strong> scheme on your device.</p>
           <p class="direct-help" hidden>Open works after you install a build that supports the app link. You can also use the shortcut below.</p>
-          <p class="store-link" hidden><a>View in the App Store</a></p>
           <p>To open this app from AppDeck, create a shortcut with the <strong>Open App</strong> action, select this app, and name the shortcut <strong class="shortcut-name"></strong>.</p>
           <div class="setup-actions">
             <button type="button" class="text-link copy-shortcut" hidden>Copy name</button>
