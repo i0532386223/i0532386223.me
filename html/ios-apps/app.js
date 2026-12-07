@@ -44,6 +44,11 @@ function makeApp(app) {
     xcodeButton.setAttribute("aria-expanded", String(visible));
   }
 
+  function syncLaunchSetup() {
+    openSetup.setAttribute("aria-expanded", String(launchSetup.open));
+    if (launchSetup.open) setProjectVisible(false);
+  }
+
   if (app.project) {
     const [projectName, scheme] = project.querySelectorAll("strong");
     projectName.textContent = app.project;
@@ -54,7 +59,10 @@ function makeApp(app) {
     xcodeButton.hidden = false;
     xcodeButton.addEventListener("click", () => {
       const showProject = project.hidden;
-      if (showProject) launchSetup.open = false;
+      if (showProject) {
+        launchSetup.open = false;
+        syncLaunchSetup();
+      }
       setProjectVisible(showProject);
     });
   }
@@ -103,11 +111,9 @@ function makeApp(app) {
 
   openSetup.addEventListener("click", () => {
     launchSetup.open = !launchSetup.open;
+    syncLaunchSetup();
   });
-  launchSetup.addEventListener("toggle", () => {
-    openSetup.setAttribute("aria-expanded", String(launchSetup.open));
-    if (launchSetup.open) setProjectVisible(false);
-  });
+  launchSetup.addEventListener("toggle", syncLaunchSetup);
   choice.addEventListener("click", () => {
     useShortcut = !useShortcut;
     try {
