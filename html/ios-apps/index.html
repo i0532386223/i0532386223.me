@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="A personal catalog of iPhone and iPad apps.">
+  <meta name="theme-color" content="#f3f6f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101918" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="AppDeck">
+  <title>iOS Apps · AppDeck</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/appdeck-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/appdeck-180.png">
+  <link rel="stylesheet" href="./site.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="intro">
+      <div class="brand">
+        <img src="./icons/appdeck-192.png" width="36" height="36" alt="">
+        <span>AppDeck</span>
+      </div>
+      <h1>iOS Apps</h1>
+      <p>Personal apps for iPhone and iPad.</p>
+    </header>
+
+    <details class="guide" id="catalog-guide">
+      <summary>Home Screen and installation</summary>
+      <div class="guide-content">
+        <p><strong>Add AppDeck.</strong> Open this page in Safari. Tap Share, then Add to Home Screen. Keep Open as Web App on and tap Add. If the new app asks for your personal link, paste the same link once.</p>
+        <p><strong>Install a development build.</strong> Connect your iPhone or iPad to your Mac and open the project in Xcode. Select the app scheme and your device, then choose Product → Run. Enable Developer Mode if Xcode asks.</p>
+        <p><strong>Open an app.</strong> Use its Open button after installation. For apps that need a shortcut, the setup is a one-time step on each device. AppDeck cannot check which apps are installed.</p>
+      </div>
+    </details>
+
+    <section class="unlock" id="unlock" hidden aria-labelledby="unlock-title">
+      <h2 id="unlock-title">Open your catalog</h2>
+      <p>Paste the personal link you received. AppDeck will remember access on this device.</p>
+      <form id="unlock-form">
+        <label class="visually-hidden" for="personal-link">Personal link</label>
+        <input id="personal-link" type="password" placeholder="Paste your personal link" autocomplete="off"
+          autocapitalize="off" spellcheck="false" required>
+        <button type="submit" class="action">Open catalog</button>
+      </form>
+      <p class="setup-status" id="unlock-status" role="status"></p>
+    </section>
+    <div class="toolbar" id="toolbar" hidden>
+      <label class="visually-hidden" for="search">Search apps</label>
+      <input id="search" type="search" placeholder="Search apps" autocomplete="off" spellcheck="false">
+    </div>
+    <p id="catalog-status" role="status" class="visually-hidden"></p>
+    <p id="empty-state" class="empty" hidden>No apps match your search.</p>
+    <noscript><p class="empty">Enable JavaScript to view the catalog.</p></noscript>
+    <div id="catalog"></div>
+  </main>
+
+  <template id="section-template">
+    <section class="section">
+      <h2></h2>
+      <ul class="app-list"></ul>
+    </section>
+  </template>
+
+  <template id="app-template">
+    <li class="app">
+      <div class="app-row">
+        <img class="app-icon" alt="" width="52" height="52">
+        <div class="app-info">
+          <h3></h3>
+          <p class="app-description"></p>
+        </div>
+        <a class="action primary-link" hidden></a>
+        <button type="button" class="action setup-button" hidden>Xcode setup</button>
+      </div>
+      <details class="app-setup">
+        <summary>Setup</summary>
+        <div class="setup-content">
+          <p class="xcode-project" hidden>In Xcode, open <strong></strong> and run the <strong></strong> scheme on your device.</p>
+          <p class="direct-help" hidden>Open works after you install a build that supports the app link. You can also use the shortcut below.</p>
+          <p class="store-link" hidden><a>View in the App Store</a></p>
+          <p>To open this app from AppDeck, create a shortcut with the <strong>Open App</strong> action, select this app, and name the shortcut <strong class="shortcut-name"></strong>.</p>
+          <div class="setup-actions">
+            <button type="button" class="text-link copy-shortcut" hidden>Copy name</button>
+            <a class="text-link create-shortcut" href="shortcuts://create-shortcut">Create shortcut</a>
+            <a class="text-link test-shortcut">Run shortcut</a>
+            <button type="button" class="text-link remember-shortcut">Use this shortcut for Open</button>
+          </div>
+          <p class="setup-status" role="status"></p>
+        </div>
+      </details>
+    </li>
+  </template>
+</body>
+</html>

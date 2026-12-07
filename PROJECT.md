@@ -16,6 +16,16 @@ The `html/` directory is the complete static site. No build, package install, or
 - `contact.js` controls all four contact forms. Each form starts closed. Only the Open contact form button can start Turnstile. Focusing other content or opening a page does not start it. It sends a request to the existing Formspree endpoint only after validation and a verification callback. It keeps the text if the request fails or times out. Logs exclude email addresses, messages, and tokens.
 - `privacy.html` is the website privacy policy. It covers visits, support messages, Cloudflare hosting and Turnstile, Formspree, the developer's Google email inbox, international processing, retention criteria, and privacy requests. Application policies remain separate and link to the website policy.
 
+## AppDeck for iPhone and iPad
+
+The iOS catalog is an unlisted standalone web app. The portfolio and project directory have no links to it. Its route has noindex headers. This repository contains the web app shell. A separate Cloudflare Worker serves encrypted catalog records and artwork to authorized clients. The personal link supplies the decryption key in its fragment. The browser uses a separate derived token for API access and keeps the encrypted catalog available offline. Keep the key, records, and artwork outside this repository.
+
+To add AppDeck to the Home Screen, open the personal link in Safari, select Add to Home Screen from the Share menu, and keep Open as Web App on. If the installed copy asks for the personal link, paste it once. AppDeck saves access on the device. Open it once while online to cache the web app and encrypted catalog.
+
+Development entries name the Xcode project and run scheme. Published apps point to the App Store. An Open button uses either a registered app link or an Apple Shortcut with the Open App action. The manifest and offline cache apply only to this section.
+
+Update catalog records in the separate catalog workspace. Increment the cache version in `sw.js` when publishing changes to the web app shell.
+
 ## Website privacy
 
 Every contact form has a notice with policy links above its Open contact form button. The notice stays visible when the form opens. It explains that opening loads Turnstile and that sending passes the message to Formspree. The three retained bilingual pages translate both the notice and the open button into Russian. The local portfolio command field also explains that its commands stay in the page.

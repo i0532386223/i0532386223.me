@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "AppDeck · iOS Apps",
+  "short_name": "AppDeck",
+  "description": "Personal apps for iPhone and iPad.",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f5",
+  "theme_color": "#f3f6f5",
+  "icons": [
+    { "src": "./icons/appdeck-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/appdeck-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

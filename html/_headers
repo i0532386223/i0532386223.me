@@ -126,3 +126,9 @@
 /NotesAndPapers/*
   Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data:; connect-src 'self' https://formspree.io https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; form-action https://formspree.io; object-src 'none'; base-uri 'none'; frame-ancestors 'none'
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+# The unlisted app catalog and its scoped offline assets.
+/ios-apps/*
+  Cache-Control: max-age=0, must-revalidate, no-transform
+  X-Robots-Tag: noindex, nofollow
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://appdeck-ios-catalog.i0532386223.workers.dev; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
